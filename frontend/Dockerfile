@@ -4,8 +4,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
-ARG NEXT_PUBLIC_PLATFORM_API_BASE_URL=http://localhost:8080
+ARG NEXT_PUBLIC_API_BASE_URL=
+ARG NEXT_PUBLIC_PLATFORM_API_BASE_URL=
 RUN npm run build && npm prune --omit=dev
 
 FROM node:22-alpine

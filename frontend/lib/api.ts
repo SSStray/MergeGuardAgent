@@ -1,5 +1,5 @@
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
-export const PLATFORM_API_BASE_URL = process.env.NEXT_PUBLIC_PLATFORM_API_BASE_URL ?? "http://localhost:8080";
+export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/+$/, "");
+export const PLATFORM_API_BASE_URL = (process.env.NEXT_PUBLIC_PLATFORM_API_BASE_URL ?? "").replace(/\/+$/, "");
 
 function platformHeaders(extra: Record<string, string> = {}): Record<string, string> {
   const token = typeof window !== "undefined" ? window.localStorage.getItem("devagent_jwt") : null;
