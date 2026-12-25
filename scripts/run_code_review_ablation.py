@@ -6,7 +6,7 @@ Usage:
     python scripts/run_code_review_ablation.py --mode offline
 
     # Online real LLM evaluation (requires LLM_API_KEY in devagent/.env)
-    python scripts/run_code_review_ablation.py --mode llm --model gpt-6.2-sol --reasoning-effort low --concurrency 3 --pass-k 3
+    python scripts/run_code_review_ablation.py --mode llm --model gpt-4o --reasoning-effort low --concurrency 3 --pass-k 3
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def _slug(value: str) -> str:
 async def main() -> int:
     parser = argparse.ArgumentParser(description="Run DevAgent code-review ablation benchmarks")
     parser.add_argument("--mode", choices=["offline", "llm"], default="offline")
-    parser.add_argument("--model", type=str, default=None, help="Override LLM model name (e.g. gpt-6.2-sol, gpt-5.4-mini)")
+    parser.add_argument("--model", type=str, default=None, help="Override LLM model name (e.g. gpt-4o, gpt-5.4-mini)")
     parser.add_argument("--reasoning-effort", choices=["low", "medium", "high"], default=None)
     parser.add_argument("--concurrency", type=int, default=3, help="Max concurrent LLM HTTP requests")
     parser.add_argument("--token-budget", type=int, default=2400, help="Exact tiktoken evidence budget per arm")

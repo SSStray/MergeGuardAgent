@@ -460,11 +460,11 @@ def test_mock_live_http_routing_and_resume_without_a_real_credential(tmp_path, m
         model = request["model"]
         payload = json.loads(request["messages"][1]["content"])
         requests.append(model)
-        if model == "gpt-6.2-sol":
+        if model == "gpt-4o":
             assert set(payload) == {"ground_truth_changes", "review_findings"}
             reply = Judge().verdict
         else:
-            assert model == "gpt-6-luna" and "ground_truth_changes" not in payload
+            assert model == "gpt-4o-mini" and "ground_truth_changes" not in payload
             if "files_diff" in payload:
                 name = payload["files_diff"][0]["filename"]
                 reply = make_report([finding(f"{name}:1")])
@@ -497,15 +497,15 @@ def test_mock_live_http_routing_and_resume_without_a_real_credential(tmp_path, m
         str(tmp_path),
     ]
     result = main(args)
-    assert set(requests) == {"gpt-6-luna", "gpt-6.2-sol"}
-    assert requests.count("gpt-6.2-sol") == 1
+    assert set(requests) == {"gpt-4o-mini", "gpt-4o"}
+    assert requests.count("gpt-4o") == 1
     assert result["groups"]["overall"]["metrics"]["B1"]["defect_matched_f1"] == 1
     assert result["groups"]["overall"]["metrics"]["B2"]["prompt_cache_hit_rate"] == 0.25
     requests.clear()
     assert main(args) == result
     assert not requests
     main([*args, "--offload-budget", "4200"])
-    assert requests == ["gpt-6-luna"]
+    assert requests == ["gpt-4o-mini"]
     assert all(credential not in p.read_text() for p in tmp_path.rglob("*") if p.is_file())
 
 

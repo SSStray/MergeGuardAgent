@@ -25,8 +25,8 @@ class Settings(BaseSettings):
     rabbitmq_url: str | None = None
     llm_api_key: str | None = None
     llm_base_url: str = "https://api.deepseek.com"
-    llm_model: str = "gpt-6-luna"
-    reflection_llm_model: str = "gpt-6.2-sol"
+    llm_model: str = "gpt-4o-mini"
+    reflection_llm_model: str = "gpt-4o"
     llm_reasoning_effort: str | None = None
     rag_llm_enabled: bool = True
     embedding_provider: str = "qwen_local"

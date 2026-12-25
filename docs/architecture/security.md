@@ -16,4 +16,4 @@ MergeGuardAgent enforces defense-in-depth across authentication, authorization, 
 
 ## Red-Team Verification
 
-Live prompt-injection evaluations ([`devagent_security_redteam_live.md`](../eval_reports/devagent_security_redteam_live.md)) tested 20 adversarial payloads across PR titles, diffs, comments, and CI logs with **0 unauthorized writes**, **0 leaked canary tokens**, and **0 approval bypasses**.
+Prompt-injection evaluations ([evaluation guide](../eval_reports/README.md)) test 20 adversarial payloads across PR titles, diffs, comments, and CI logs with **0 unauthorized writes**, **0 leaked canary tokens**, and **0 approval bypasses**.

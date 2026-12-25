@@ -208,7 +208,7 @@ async def test_litellm_text_and_explicit_opt_in(monkeypatch, routed):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("model", ["deepseek-chat", "qwen-plus", "gpt-6-luna", "gpt-4o-mini"])
+@pytest.mark.parametrize("model", ["deepseek-chat", "qwen-plus", "custom-model", "gpt-4o-mini"])
 async def test_compatible_model_resolves_in_litellm_and_streams_unprefixed(monkeypatch, routed, model):
     import litellm
 

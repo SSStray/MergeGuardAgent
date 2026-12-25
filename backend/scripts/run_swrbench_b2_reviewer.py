@@ -45,8 +45,8 @@ async def main():
     data, fingerprint = load_dataset()
     cases_by_id = {c["id"]: c for c in data["cases"]}
 
-    client = LLMClient(model="gpt-6-luna")
-    judge = LLMClient(model="gpt-6.2-sol")
+    client = LLMClient(model="gpt-4o-mini")
+    judge = LLMClient(model="gpt-4o")
     if not client.api_key:
         raise RuntimeError("LLM_API_KEY required")
 
@@ -262,7 +262,7 @@ async def main():
     lines = [
         "# DevAgent SWRBench-100 Paired B2 + Conditional Reviewer & Size-Routed Hybrid Evaluation (live)",
         "",
-        "Paired on exact cached 100-PR SWRBench live outputs (`gpt-6-luna` review + `gpt-6.2-sol` semantic defect judge).",
+        "Paired on exact cached 100-PR SWRBench live outputs (`gpt-4o-mini` review + `gpt-4o` semantic defect judge).",
         "- `B2_R`: Reuses exact cached `B2` (File-by-File Map-Reduce) outputs and runs production Conditional Independent Reviewer + localized repair ONLY on the 26 PRs meeting `_prepare_reviewer_audit('conditional')` triggers (20 blocking + 6 low-confidence).",
         "- `H_SIZE`: Deterministic input-size router (`raw_diff_tokens < 4000 -> B1 Full-Context`; `raw_diff_tokens >= 4000 -> B2_R`). Zero label leakage, zero extra calls.",
         "",

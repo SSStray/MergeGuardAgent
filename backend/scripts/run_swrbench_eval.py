@@ -500,8 +500,8 @@ async def run(args):
     else:
         from app.services.llm.client import LLMClient
 
-        review_model = getattr(args, "review_model", None) or "gpt-6-luna"
-        judge_model = getattr(args, "judge_model", None) or "gpt-6.2-sol"
+        review_model = getattr(args, "review_model", None) or "gpt-4o-mini"
+        judge_model = getattr(args, "judge_model", None) or "gpt-4o"
         client, judge = LLMClient(model=review_model), LLMClient(model=judge_model)
         if not client.api_key:
             raise RuntimeError("Live evaluation requires LLM_API_KEY")
