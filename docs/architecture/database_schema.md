@@ -1,11 +1,20 @@
-# Database Schema
+# Database Schema — MergeGuardAgent
 
-核心表：users、repositories、issues、pull_requests、pr_files、pr_review_comments、workflow_runs、analysis_results、documents、agent_runs、eval_runs。
+MergeGuardAgent uses **PostgreSQL 16 (+ `pgvector`)** as the authoritative relational and vector store, paired with a dedicated **SQLite WAL** store for short-lived offloaded diff/CI evidence artifacts.
 
-当前骨架模型位于 `backend/app/db/models.py`。
+## Control-Plane Tables (`platform-service/`)
 
-补充说明：
+| Entity / Table | Purpose |
+| :--- | :--- |
+| `UserAccount` (`platform_users`) | Authenticated platform accounts (BCrypt password hashes, account status). |
+| `RepositoryEntity` (`platform_repositories`) | Registered repositories, default branch, encrypted repository credentials, active configuration. |
+| `RepoMembership` (`platform_repo_memberships`) | Per-repository 4-tier RBAC grants (`OWNER`, `MAINTAINER`, `DEVELOPER`, `VIEWER`). |
+| `ReviewRecord` (`platform_review_records`) | Authoritative PR review lifecycle records keyed by repository, PR number, and `headSha`. |
+| `ReviewJobEntity` (`review_jobs`) | Transactional outbox + fenced async queue rows (`status`, `fencing_token`, `lease_expires_at`, `attempts`, `dead_letter_reason`). |
+| `ActionDraftEntity` (`platform_action_drafts`) | Approval-gated external write proposals bound to `headSha`, immutable `contentHash`, and `DraftStatus` (`PENDING_CONFIRMATION`, `EXPIRED_STALE`, `APPROVED_AND_EXECUTED`, `EXECUTION_FAILED`, `REJECTED`, `CANCELLED`). |
+| `AuditLogEntity` (`platform_audit_logs`) | Append-only governance log recording actor, role, action, target ID, outcome, and external execution receipt. |
 
-- `workflow_runs.jobs` 保存 GitHub Actions jobs 和 steps，用于定位失败 job。
-- `documents.metadata` 保存标签、文件路径、状态和时间范围，用于 RAG 过滤。
-- `eval_runs.result_json` 保存基础评测指标和 Markdown eval report。
+## Execution-Plane & Evidence Storage (`backend/`)
+
+- **PostgreSQL (`backend/app/db/models.py`)**: Workspace metadata, synchronized PR/issue/CI snapshots, RAG document chunks & `pgvector` embeddings (optionally mirrored to Milvus), agent run traces, and evaluation runs.
+- **SQLite WAL Evidence Store (`EVIDENCE_STORE_PATH`)**: Lossless diff patches and sanitized CI logs indexed by `artifact_id` with automatic 7-day TTL expiration, shared between the FastAPI execution plane and the read-only FastMCP server.
