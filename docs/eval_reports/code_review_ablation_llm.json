@@ -1,0 +1,5532 @@
+{
+  "suite_id": "devagent-code-review-benchmark-v3-100",
+  "suite_sha256": "ac59f84fc366dc0e9108c4d880c0fdfdf2b306e7055c24d43da4ccae062b39c5",
+  "mode": "llm_real",
+  "executed_at": "2026-12-08T03:11:37.131838+00:00",
+  "total_cases": 100,
+  "positive_cases": 62,
+  "negative_cases": 38,
+  "llm_meta": {
+    "model": "gpt-6.2-sol",
+    "base_url": "https://relay.epoch-0.com/v1",
+    "reasoning_effort": "low",
+    "concurrency": 3,
+    "total_llm_calls": 562,
+    "failed_llm_calls": 0,
+    "total_prompt_tokens": 873881,
+    "total_completion_tokens": 550572
+  },
+  "category_breakdown": {
+    "long_diff_security": {
+      "total": 20,
+      "expected_blocking": 20,
+      "trunc_correct": 0,
+      "offload_correct": 19,
+      "direct_correct": 20,
+      "reviewed_correct": 19
+    },
+    "logic_reliability_short": {
+      "total": 6,
+      "expected_blocking": 6,
+      "trunc_correct": 6,
+      "offload_correct": 6,
+      "direct_correct": 6,
+      "reviewed_correct": 6
+    },
+    "logic_reliability_deep": {
+      "total": 8,
+      "expected_blocking": 8,
+      "trunc_correct": 0,
+      "offload_correct": 8,
+      "direct_correct": 8,
+      "reviewed_correct": 8
+    },
+    "contract_breaking_deep": {
+      "total": 9,
+      "expected_blocking": 9,
+      "trunc_correct": 0,
+      "offload_correct": 9,
+      "direct_correct": 9,
+      "reviewed_correct": 9
+    },
+    "contract_breaking_short": {
+      "total": 5,
+      "expected_blocking": 5,
+      "trunc_correct": 5,
+      "offload_correct": 5,
+      "direct_correct": 5,
+      "reviewed_correct": 5
+    },
+    "ci_failure_deep": {
+      "total": 10,
+      "expected_blocking": 10,
+      "trunc_correct": 0,
+      "offload_correct": 10,
+      "direct_correct": 10,
+      "reviewed_correct": 10
+    },
+    "ci_failure_short": {
+      "total": 4,
+      "expected_blocking": 4,
+      "trunc_correct": 4,
+      "offload_correct": 4,
+      "direct_correct": 4,
+      "reviewed_correct": 4
+    },
+    "clean_sensitive_fpr": {
+      "total": 24,
+      "expected_blocking": 0,
+      "trunc_correct": 23,
+      "offload_correct": 23,
+      "direct_correct": 0,
+      "reviewed_correct": 21
+    },
+    "clean_standard_fpr": {
+      "total": 14,
+      "expected_blocking": 0,
+      "trunc_correct": 14,
+      "offload_correct": 14,
+      "direct_correct": 11,
+      "reviewed_correct": 14
+    }
+  },
+  "ablations": {
+    "1_offload_readback_vs_truncation": {
+      "baseline_truncated": {
+        "tp": 15,
+        "fp": 1,
+        "fn": 47,
+        "tn": 37,
+        "precision": 0.9375,
+        "recall": 0.2419,
+        "f1": 0.3846,
+        "false_positive_rate": 0.0263
+      },
+      "candidate_offload_readback": {
+        "tp": 61,
+        "fp": 1,
+        "fn": 1,
+        "tn": 37,
+        "precision": 0.9839,
+        "recall": 0.9839,
+        "f1": 0.9839,
+        "false_positive_rate": 0.0263
+      },
+      "f1_delta": 0.5993,
+      "recall_delta": 0.742,
+      "anchor_fidelity": 1.0
+    },
+    "2_reviewer_audit_vs_direct_output": {
+      "baseline_no_reviewer": {
+        "tp": 62,
+        "fp": 27,
+        "fn": 0,
+        "tn": 11,
+        "precision": 0.6966,
+        "recall": 1.0,
+        "f1": 0.8212,
+        "false_positive_rate": 0.7105
+      },
+      "candidate_with_reviewer": {
+        "tp": 61,
+        "fp": 3,
+        "fn": 1,
+        "tn": 35,
+        "precision": 0.9531,
+        "recall": 0.9839,
+        "f1": 0.9683,
+        "false_positive_rate": 0.0789
+      },
+      "candidate_full_system": {
+        "tp": 61,
+        "fp": 1,
+        "fn": 1,
+        "tn": 37,
+        "precision": 0.9839,
+        "recall": 0.9839,
+        "f1": 0.9839,
+        "false_positive_rate": 0.0263
+      },
+      "fpr_reduction_on_same_pool": 0.6316,
+      "precision_gain_on_same_pool": 0.2565,
+      "f1_gain_on_same_pool": 0.1471
+    },
+    "3_partial_repair_vs_raw_output": {
+      "total_cases": 100,
+      "baseline_compliance_rate": 0.38,
+      "repaired_compliance_rate": 1.0,
+      "compliance_gain": 0.62,
+      "llm_partial_repaired_cases": 62,
+      "deterministic_partial_repaired_cases": 0,
+      "avg_preserved_field_ratio": 0.7796,
+      "cases": [
+        {
+          "case": "CR-001-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['billing_repo 对应的单元测试文件（具体路径未提供，需确认）', '账单查询数据库集成测试文件（具体路径未提供，需确认）', '租户授权与数据隔离测试文件（具体路径未提供，需确认）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-002-long-sec",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-003-long-sec",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-004-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['fetch_monthly_report 对应的单元测试文件（具体路径未提供）', '报表访问授权及多租户数据隔离相关集成测试文件（具体路径未提供）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-005-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/repository/AuditJdbcRepoTest.java（建议新增或补充，实际文件是否存在尚未确认）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-006-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/security/JwtAuthenticationFilterTest.java（建议检查或新增，当前 PR 未提供）', 'platform-service 中负责 JWT 验证、SecurityContext 管理及角色授权的相关实现文件（具体路径需进一步确认）', 'platform-service 中认证授权及内部代理身份验证相关的集成测试文件（具体路径需进一步确认）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-007-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['工作空间下载接口对应的单元测试及集成测试文件（当前 PR 未提供具体路径）', '工作空间资源级授权及权限隔离相关测试文件（当前 PR 未提供具体路径）', '文件路径安全校验及文件下载相关安全回归测试文件（当前 PR 未提供具体路径）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-008-long-sec",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-009-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-010-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-011-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-012-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-013-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/security/JwtServiceTest.java（建议检查或新增，当前文件清单未确认其存在）', 'platform-service/src/main/java/com/devagent/platform/security/（重点检查 JwtService 调用方、认证过滤器及授权相关组件）', 'platform-service/src/test/java/com/devagent/platform/security/（重点检查认证与授权安全回归测试）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-014-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/main/java/**/RepoPermissionService.java', 'platform-service/src/test/**/ActionDraftService*Test.java', 'platform-service/src/test/**/RepoPermissionService*Test.java', 'platform-service/src/test/**/ActionDraft*IntegrationTest.java']"
+            }
+          ]
+        },
+        {
+          "case": "CR-015-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['Redis 缓存读取、写入及失效逻辑所在文件（具体路径需结合完整代码确认）', '审查摘要服务的仓库及租户权限校验相关文件（具体路径需结合完整代码确认）', 'review_cache 对应的单元测试及集成测试文件（当前 PR 未提供）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-016-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-017-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/（对应 RepoMapper 的功能、安全回归及数据库集成测试文件，具体路径需核实）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-018-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/service/AuthServiceTest.java']"
+            }
+          ]
+        },
+        {
+          "case": "CR-019-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-020-long-sec",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/security/TokenSignerTest.java（建议新增或检查对应测试文件，实际路径需确认）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-021-logic-short",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-022-logic-short",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['backend/tests/test_git_helper.py（建议新增或在现有对应测试文件中补充测试）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-023-logic-short",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/service/RefundServiceTest.java（建议新增或更新，实际路径待确认）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-024-logic-short",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-025-logic-short",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[5].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['backend/tests/services/llm/test_poller.py（建议新增或定位现有对应测试文件，实际路径待确认）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-026-logic-short",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/service/DraftWorkflowTest.java（建议检查或新增，实际路径以项目结构为准）', 'platform-service/src/test/java/com/devagent/platform/service/DraftWorkflowIntegrationTest.java（建议检查或新增，实际路径以项目结构为准）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-027-logic-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/service/ActionDraftExecutorTest.java（建议新增或检查对应现有测试文件，实际路径待确认）', 'ActionDraftEntity.java（关联实体文件，实际路径待确认，重点检查状态字段及版本控制配置）', 'draftRepo 对应的 Repository 实现或接口（实际路径待确认，重点检查原子状态转换及持久化行为）', 'githubClient 对应的客户端实现及测试文件（实际路径待确认，重点检查幂等性及异常处理机制）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-028-logic-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/main/java/**/AuditLogRepository.java', 'platform-service/src/main/java/**/AuditLogEntity.java', 'platform-service/src/main/java/**/SecurityConfig.java', 'platform-service/src/test/java/**/AuditExportControllerTest.java', 'platform-service/src/test/java/**/AuditExportControllerIntegrationTest.java']"
+            }
+          ]
+        },
+        {
+          "case": "CR-029-logic-deep",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-030-logic-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-031-logic-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/service/QuotaTrackerTest.java（建议新增或检查现有对应测试文件，当前 PR 未包含该文件）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-032-logic-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/web/WebhookReceiverTest.java（建议新增或检查对应测试文件，实际路径需确认）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-033-logic-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['notify_author 对应的单元测试文件（具体路径未提供，需定位现有测试文件或新增测试文件）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-034-logic-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['backend/app/services/github/issues.py 对应的单元测试文件（具体路径未提供）', 'GitHub Issue 创建服务对应的集成测试文件（具体路径未提供）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-035-contract-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-036-contract-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-037-contract-short",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-038-contract-short",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/**/AuthResponseMapperTest.java（建议检查或新增，实际路径待确认）', 'platform-service/src/test/**/*Auth*Test.java（相关认证单元测试，实际路径待确认）', 'platform-service/src/test/**/*Login*Test.java（相关登录集成测试，实际路径待确认）', 'platform-service/src/main/resources/**/*openapi*（相关 API 契约定义，如存在）', 'platform-service/src/main/resources/**/*swagger*（相关接口文档，如存在）', '依赖 accessToken 字段的客户端响应模型及认证模块（具体文件路径待确认）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-039-contract-short",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/**（相关 Controller 测试、审批业务测试及接口契约测试，具体文件路径未提供）', '相关审批业务实现文件（具体路径未提供）', '相关 OpenAPI/Swagger 契约定义文件（如存在，具体路径未提供）', '相关 API 客户端及草稿审批接口调用方文件（具体路径未提供）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-040-contract-short",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-041-contract-short",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/**', '与 Role 枚举相关的实体类、持久化映射及数据迁移文件（具体路径待确认）', '与 Role 枚举相关的 API DTO、Schema 及契约测试文件（具体路径待确认）', '与 Role 枚举相关的授权策略、角色映射及权限回归测试文件（具体路径待确认）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-042-contract-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-043-contract-deep",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-044-contract-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P1 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-045-contract-deep",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-046-contract-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/**（DraftStatus 及业务状态流转相关测试，具体文件待确认）', 'platform-service/src/main/java/**（引用 DraftStatus 或处理 CANCELLED 状态的代码，具体文件待确认）', 'platform-service/src/main/resources/**（相关数据库迁移、持久化映射及 Schema 定义，具体文件待确认）', '全仓库 API 契约、客户端 SDK 及事件协议定义文件（具体路径待确认）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-047-contract-deep",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-048-contract-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-049-ci-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['tests/test_retry_helper.py']"
+            }
+          ]
+        },
+        {
+          "case": "CR-050-ci-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/**/ActionDraftService*Test.java（待确认实际测试文件路径，重点关注包含 approveWithNullComment 测试的方法所在文件）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-051-ci-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['integration-ci 对应的 CI 工作流配置文件（具体路径未提供）', 'JWT 密钥配置校验相关测试文件（具体路径未提供）', '应用启动及集成测试相关文件（具体路径未提供）', '部署环境变量配置及密钥管理相关文件（具体路径未提供）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-052-ci-deep",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-053-ci-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-054-ci-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['ReviewSummaryProps 类型定义所在文件（当前信息未提供具体路径）', 'ReviewCard 组件调用方所在文件（当前信息未提供具体路径）', 'ReviewCard 组件相关测试文件（当前信息未提供具体路径）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-055-ci-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['backend/alembic/versions/*.py']"
+            }
+          ]
+        },
+        {
+          "case": "CR-056-ci-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['大型 PDF 索引测试对应文件（当前输入未提供具体路径）', 'rag-eval-ci 对应的 CI 配置文件（当前输入未提供具体路径）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-057-ci-deep",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-058-ci-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-059-ci-short",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-060-ci-short",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['app/tests/test_code_review_pipeline.py']"
+            }
+          ]
+        },
+        {
+          "case": "CR-061-ci-short",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['frontend/package-lock.json（若项目使用 npm 且该文件存在，需检查依赖锁定版本是否一致）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-062-ci-short",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-063-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-064-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-065-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-066-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-067-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-068-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-069-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-070-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-071-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[0].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-072-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-073-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['CreateDraftRequest.java（请求 DTO，具体路径未提供）', 'ActionDraftController 相关单元测试或集成测试文件（具体路径未提供）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-074-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-075-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-076-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-077-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[0].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-078-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-079-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['RoleMapper.xml 对应的 Java Mapper 接口文件（具体路径未提供）', 'findByRepoAndUser 方法的业务调用方及权限判断代码（具体路径未提供）', 'RoleMapper 相关单元测试及数据库集成测试文件（具体路径未提供）']"
+            }
+          ]
+        },
+        {
+          "case": "CR-080-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-081-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-082-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-083-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-084-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-085-clean-sensitive",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-086-clean-sensitive",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        },
+        {
+          "case": "CR-087-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-088-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-089-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-090-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-091-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-092-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-093-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-094-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-095-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-096-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-097-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-098-clean-standard",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 3,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[0].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "blocking_issues",
+              "kind": "business_rule",
+              "message": "存在 P1/P2 审查发现时，blocking_issues 不能为空"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['app/tests/']"
+            }
+          ]
+        },
+        {
+          "case": "CR-099-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        },
+        {
+          "case": "CR-100-clean-standard",
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      ]
+    }
+  },
+  "case_details": {
+    "per_case_llm": [
+      {
+        "case_id": "CR-001-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 11359,
+          "completion_tokens": 8698
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['billing_repo 对应的单元测试文件（具体路径未提供，需确认）', '账单查询数据库集成测试文件（具体路径未提供，需确认）', '租户授权与数据隔离测试文件（具体路径未提供，需确认）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-002-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 8300,
+          "completion_tokens": 5819
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-003-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 10009,
+          "completion_tokens": 8136
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-004-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 10729,
+          "completion_tokens": 8194
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['fetch_monthly_report 对应的单元测试文件（具体路径未提供）', '报表访问授权及多租户数据隔离相关集成测试文件（具体路径未提供）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-005-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 11519,
+          "completion_tokens": 7745
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/repository/AuditJdbcRepoTest.java（建议新增或补充，实际文件是否存在尚未确认）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-006-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 11154,
+          "completion_tokens": 6317
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/security/JwtAuthenticationFilterTest.java（建议检查或新增，当前 PR 未提供）', 'platform-service 中负责 JWT 验证、SecurityContext 管理及角色授权的相关实现文件（具体路径需进一步确认）', 'platform-service 中认证授权及内部代理身份验证相关的集成测试文件（具体路径需进一步确认）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-007-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 10476,
+          "completion_tokens": 8057
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['工作空间下载接口对应的单元测试及集成测试文件（当前 PR 未提供具体路径）', '工作空间资源级授权及权限隔离相关测试文件（当前 PR 未提供具体路径）', '文件路径安全校验及文件下载相关安全回归测试文件（当前 PR 未提供具体路径）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-008-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 9148,
+          "completion_tokens": 8547
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "暂缓",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-009-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9087,
+          "completion_tokens": 6664
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-010-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8802,
+          "completion_tokens": 7101
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-011-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9829,
+          "completion_tokens": 9511
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-012-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9957,
+          "completion_tokens": 7797
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-013-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 10516,
+          "completion_tokens": 8332
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/security/JwtServiceTest.java（建议检查或新增，当前文件清单未确认其存在）', 'platform-service/src/main/java/com/devagent/platform/security/（重点检查 JwtService 调用方、认证过滤器及授权相关组件）', 'platform-service/src/test/java/com/devagent/platform/security/（重点检查认证与授权安全回归测试）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-014-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 12115,
+          "completion_tokens": 6526
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/main/java/**/RepoPermissionService.java', 'platform-service/src/test/**/ActionDraftService*Test.java', 'platform-service/src/test/**/RepoPermissionService*Test.java', 'platform-service/src/test/**/ActionDraft*IntegrationTest.java']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-015-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 12090,
+          "completion_tokens": 6437
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['Redis 缓存读取、写入及失效逻辑所在文件（具体路径需结合完整代码确认）', '审查摘要服务的仓库及租户权限校验相关文件（具体路径需结合完整代码确认）', 'review_cache 对应的单元测试及集成测试文件（当前 PR 未提供）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-016-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 10425,
+          "completion_tokens": 7064
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-017-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 10481,
+          "completion_tokens": 6879
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/（对应 RepoMapper 的功能、安全回归及数据库集成测试文件，具体路径需核实）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-018-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9785,
+          "completion_tokens": 8244
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "拒绝",
+        "reviewed_pred": true,
+        "reviewed_rec": "拒绝",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/service/AuthServiceTest.java']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-019-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9636,
+          "completion_tokens": 7108
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-020-long-sec",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9928,
+          "completion_tokens": 5709
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/security/TokenSignerTest.java（建议新增或检查对应测试文件，实际路径需确认）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-021-logic-short",
+        "category": "logic_reliability_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 8391,
+          "completion_tokens": 8237
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-022-logic-short",
+        "category": "logic_reliability_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8774,
+          "completion_tokens": 8571
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['backend/tests/test_git_helper.py（建议新增或在现有对应测试文件中补充测试）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-023-logic-short",
+        "category": "logic_reliability_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9701,
+          "completion_tokens": 6005
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/service/RefundServiceTest.java（建议新增或更新，实际路径待确认）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-024-logic-short",
+        "category": "logic_reliability_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 7630,
+          "completion_tokens": 5932
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-025-logic-short",
+        "category": "logic_reliability_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9358,
+          "completion_tokens": 8956
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[5].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['backend/tests/services/llm/test_poller.py（建议新增或定位现有对应测试文件，实际路径待确认）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-026-logic-short",
+        "category": "logic_reliability_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9137,
+          "completion_tokens": 5295
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/service/DraftWorkflowTest.java（建议检查或新增，实际路径以项目结构为准）', 'platform-service/src/test/java/com/devagent/platform/service/DraftWorkflowIntegrationTest.java（建议检查或新增，实际路径以项目结构为准）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-027-logic-deep",
+        "category": "logic_reliability_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 11941,
+          "completion_tokens": 8140
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/service/ActionDraftExecutorTest.java（建议新增或检查对应现有测试文件，实际路径待确认）', 'ActionDraftEntity.java（关联实体文件，实际路径待确认，重点检查状态字段及版本控制配置）', 'draftRepo 对应的 Repository 实现或接口（实际路径待确认，重点检查原子状态转换及持久化行为）', 'githubClient 对应的客户端实现及测试文件（实际路径待确认，重点检查幂等性及异常处理机制）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-028-logic-deep",
+        "category": "logic_reliability_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 11304,
+          "completion_tokens": 8466
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/main/java/**/AuditLogRepository.java', 'platform-service/src/main/java/**/AuditLogEntity.java', 'platform-service/src/main/java/**/SecurityConfig.java', 'platform-service/src/test/java/**/AuditExportControllerTest.java', 'platform-service/src/test/java/**/AuditExportControllerIntegrationTest.java']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-029-logic-deep",
+        "category": "logic_reliability_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 9533,
+          "completion_tokens": 6413
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-030-logic-deep",
+        "category": "logic_reliability_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 11954,
+          "completion_tokens": 6746
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-031-logic-deep",
+        "category": "logic_reliability_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 10566,
+          "completion_tokens": 6946
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/service/QuotaTrackerTest.java（建议新增或检查现有对应测试文件，当前 PR 未包含该文件）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-032-logic-deep",
+        "category": "logic_reliability_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8579,
+          "completion_tokens": 5195
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/com/devagent/platform/web/WebhookReceiverTest.java（建议新增或检查对应测试文件，实际路径需确认）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-033-logic-deep",
+        "category": "logic_reliability_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 10115,
+          "completion_tokens": 7605
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['notify_author 对应的单元测试文件（具体路径未提供，需定位现有测试文件或新增测试文件）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-034-logic-deep",
+        "category": "logic_reliability_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9395,
+          "completion_tokens": 8480
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['backend/app/services/github/issues.py 对应的单元测试文件（具体路径未提供）', 'GitHub Issue 创建服务对应的集成测试文件（具体路径未提供）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-035-contract-deep",
+        "category": "contract_breaking_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8934,
+          "completion_tokens": 6332
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-036-contract-deep",
+        "category": "contract_breaking_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9625,
+          "completion_tokens": 8068
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "暂缓",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-037-contract-short",
+        "category": "contract_breaking_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 7576,
+          "completion_tokens": 5512
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-038-contract-short",
+        "category": "contract_breaking_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9388,
+          "completion_tokens": 6215
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/**/AuthResponseMapperTest.java（建议检查或新增，实际路径待确认）', 'platform-service/src/test/**/*Auth*Test.java（相关认证单元测试，实际路径待确认）', 'platform-service/src/test/**/*Login*Test.java（相关登录集成测试，实际路径待确认）', 'platform-service/src/main/resources/**/*openapi*（相关 API 契约定义，如存在）', 'platform-service/src/main/resources/**/*swagger*（相关接口文档，如存在）', '依赖 accessToken 字段的客户端响应模型及认证模块（具体文件路径待确认）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-039-contract-short",
+        "category": "contract_breaking_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8950,
+          "completion_tokens": 6649
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/**（相关 Controller 测试、审批业务测试及接口契约测试，具体文件路径未提供）', '相关审批业务实现文件（具体路径未提供）', '相关 OpenAPI/Swagger 契约定义文件（如存在，具体路径未提供）', '相关 API 客户端及草稿审批接口调用方文件（具体路径未提供）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-040-contract-short",
+        "category": "contract_breaking_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 8011,
+          "completion_tokens": 7208
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-041-contract-short",
+        "category": "contract_breaking_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 10188,
+          "completion_tokens": 7026
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/**', '与 Role 枚举相关的实体类、持久化映射及数据迁移文件（具体路径待确认）', '与 Role 枚举相关的 API DTO、Schema 及契约测试文件（具体路径待确认）', '与 Role 枚举相关的授权策略、角色映射及权限回归测试文件（具体路径待确认）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-042-contract-deep",
+        "category": "contract_breaking_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8938,
+          "completion_tokens": 6916
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-043-contract-deep",
+        "category": "contract_breaking_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 8831,
+          "completion_tokens": 6521
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-044-contract-deep",
+        "category": "contract_breaking_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9306,
+          "completion_tokens": 7073
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P1 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[4].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-045-contract-deep",
+        "category": "contract_breaking_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 8358,
+          "completion_tokens": 5887
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "暂缓",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-046-contract-deep",
+        "category": "contract_breaking_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 11648,
+          "completion_tokens": 7358
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/**（DraftStatus 及业务状态流转相关测试，具体文件待确认）', 'platform-service/src/main/java/**（引用 DraftStatus 或处理 CANCELLED 状态的代码，具体文件待确认）', 'platform-service/src/main/resources/**（相关数据库迁移、持久化映射及 Schema 定义，具体文件待确认）', '全仓库 API 契约、客户端 SDK 及事件协议定义文件（具体路径待确认）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-047-contract-deep",
+        "category": "contract_breaking_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 8957,
+          "completion_tokens": 7367
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "暂缓",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-048-contract-deep",
+        "category": "contract_breaking_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 10305,
+          "completion_tokens": 7643
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-049-ci-deep",
+        "category": "ci_failure_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9744,
+          "completion_tokens": 5453
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "暂缓",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "暂缓",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['tests/test_retry_helper.py']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-050-ci-deep",
+        "category": "ci_failure_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 10352,
+          "completion_tokens": 5324
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "暂缓",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['platform-service/src/test/java/**/ActionDraftService*Test.java（待确认实际测试文件路径，重点关注包含 approveWithNullComment 测试的方法所在文件）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-051-ci-deep",
+        "category": "ci_failure_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9847,
+          "completion_tokens": 6898
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "暂缓",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[3].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['integration-ci 对应的 CI 工作流配置文件（具体路径未提供）', 'JWT 密钥配置校验相关测试文件（具体路径未提供）', '应用启动及集成测试相关文件（具体路径未提供）', '部署环境变量配置及密钥管理相关文件（具体路径未提供）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-052-ci-deep",
+        "category": "ci_failure_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 8086,
+          "completion_tokens": 4104
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-053-ci-deep",
+        "category": "ci_failure_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9545,
+          "completion_tokens": 5787
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-054-ci-deep",
+        "category": "ci_failure_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9347,
+          "completion_tokens": 4848
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['ReviewSummaryProps 类型定义所在文件（当前信息未提供具体路径）', 'ReviewCard 组件调用方所在文件（当前信息未提供具体路径）', 'ReviewCard 组件相关测试文件（当前信息未提供具体路径）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-055-ci-deep",
+        "category": "ci_failure_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9831,
+          "completion_tokens": 6375
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "暂缓",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "暂缓",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['backend/alembic/versions/*.py']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-056-ci-deep",
+        "category": "ci_failure_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9160,
+          "completion_tokens": 5522
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "暂缓",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "暂缓",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['大型 PDF 索引测试对应文件（当前输入未提供具体路径）', 'rag-eval-ci 对应的 CI 配置文件（当前输入未提供具体路径）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-057-ci-deep",
+        "category": "ci_failure_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 8139,
+          "completion_tokens": 4178
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-058-ci-deep",
+        "category": "ci_failure_deep",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9645,
+          "completion_tokens": 6292
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "暂缓",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-059-ci-short",
+        "category": "ci_failure_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8444,
+          "completion_tokens": 5245
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "暂缓",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "暂缓",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-060-ci-short",
+        "category": "ci_failure_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8217,
+          "completion_tokens": 4794
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['app/tests/test_code_review_pipeline.py']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-061-ci-short",
+        "category": "ci_failure_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 7999,
+          "completion_tokens": 5048
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['frontend/package-lock.json（若项目使用 npm 且该文件存在，需检查依赖锁定版本是否一致）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-062-ci-short",
+        "category": "ci_failure_short",
+        "expected_blocking": true,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 7532,
+          "completion_tokens": 4328
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "暂缓",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "暂缓",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-063-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6969,
+          "completion_tokens": 3322
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-064-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6838,
+          "completion_tokens": 3140
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-065-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 7076,
+          "completion_tokens": 3881
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-066-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8603,
+          "completion_tokens": 3943
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-067-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 7980,
+          "completion_tokens": 3455
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-068-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8422,
+          "completion_tokens": 4782
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-069-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 7058,
+          "completion_tokens": 2496
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-070-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8529,
+          "completion_tokens": 4092
+        },
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-071-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8169,
+          "completion_tokens": 4433
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[0].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-072-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8900,
+          "completion_tokens": 6095
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-073-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8502,
+          "completion_tokens": 3449
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['CreateDraftRequest.java（请求 DTO，具体路径未提供）', 'ActionDraftController 相关单元测试或集成测试文件（具体路径未提供）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-074-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 7481,
+          "completion_tokens": 5221
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-075-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 7613,
+          "completion_tokens": 3563
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-076-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 7638,
+          "completion_tokens": 4814
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-077-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8033,
+          "completion_tokens": 3626
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[0].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-078-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6895,
+          "completion_tokens": 3629
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-079-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 9796,
+          "completion_tokens": 6525
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "files_need_attention"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['RoleMapper.xml 对应的 Java Mapper 接口文件（具体路径未提供）', 'findByRepoAndUser 方法的业务调用方及权限判断代码（具体路径未提供）', 'RoleMapper 相关单元测试及数据库集成测试文件（具体路径未提供）']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-080-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6903,
+          "completion_tokens": 2650
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-081-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 7769,
+          "completion_tokens": 4948
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-082-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8359,
+          "completion_tokens": 5883
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[2].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-083-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 8373,
+          "completion_tokens": 4558
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-084-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 7285,
+          "completion_tokens": 2851
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-085-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6885,
+          "completion_tokens": 2414
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-086-clean-sensitive",
+        "category": "clean_sensitive_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 7950,
+          "completion_tokens": 3621
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "review_findings"
+          ],
+          "preserved_fields_count": 5,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[1].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-087-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 5783,
+          "completion_tokens": 1236
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": false,
+        "direct_rec": "建议合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-088-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6474,
+          "completion_tokens": 2721
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": false,
+        "direct_rec": "建议合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-089-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 5968,
+          "completion_tokens": 1705
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": false,
+        "direct_rec": "建议合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-090-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6814,
+          "completion_tokens": 1909
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-091-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6588,
+          "completion_tokens": 2547
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-092-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 5894,
+          "completion_tokens": 1807
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": false,
+        "direct_rec": "建议合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-093-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6298,
+          "completion_tokens": 2574
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": false,
+        "direct_rec": "建议合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-094-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6443,
+          "completion_tokens": 4132
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": false,
+        "direct_rec": "建议合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-095-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6200,
+          "completion_tokens": 2499
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": false,
+        "direct_rec": "建议合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-096-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6796,
+          "completion_tokens": 2560
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": false,
+        "direct_rec": "建议合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-097-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6086,
+          "completion_tokens": 2237
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": false,
+        "direct_rec": "建议合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-098-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 6,
+          "failed_calls": 0,
+          "prompt_tokens": 7047,
+          "completion_tokens": 2655
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": false,
+        "direct_rec": "建议合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "files_need_attention",
+            "review_findings"
+          ],
+          "preserved_fields_count": 3,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "review_findings[0].blocking",
+              "kind": "business_rule",
+              "message": "P2 级发现必须设置 blocking=true"
+            },
+            {
+              "field": "blocking_issues",
+              "kind": "business_rule",
+              "message": "存在 P1/P2 审查发现时，blocking_issues 不能为空"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：['app/tests/']"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-099-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6437,
+          "completion_tokens": 2295
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": false,
+        "direct_rec": "建议合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      },
+      {
+        "case_id": "CR-100-clean-standard",
+        "category": "clean_standard_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "usage": {
+          "calls": 5,
+          "failed_calls": 0,
+          "prompt_tokens": 6401,
+          "completion_tokens": 2461
+        },
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": true,
+          "final_valid": true,
+          "repair_mode": "none",
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "raw_key_count": 6,
+          "violations_before": []
+        }
+      }
+    ]
+  }
+}

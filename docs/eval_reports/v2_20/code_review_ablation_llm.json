@@ -1,0 +1,3733 @@
+{
+  "suite_id": "devagent-code-review-benchmark-v2",
+  "suite_sha256": "472f20a128c9304157cbeef9654421a5820fe1ffa6a80f95b56dae19996388e1",
+  "mode": "llm_real",
+  "executed_at": "2026-12-07T16:37:43.676294+00:00",
+  "total_cases": 20,
+  "llm_meta": {
+    "model": "gpt-6.2-sol",
+    "base_url": "https://relay.epoch-0.com/v1",
+    "reasoning_effort": "low",
+    "concurrency": 2,
+    "total_llm_calls": 100,
+    "failed_llm_calls": 0,
+    "total_prompt_tokens": 125349,
+    "total_completion_tokens": 101698
+  },
+  "ablations": {
+    "1_offload_readback_vs_truncation": {
+      "baseline_truncated": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 9,
+        "tn": 8,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "false_positive_rate": 0.0
+      },
+      "candidate_offload_readback": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "tn": 8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "f1_delta": 0.6,
+      "recall_delta": 0.75,
+      "anchor_fidelity": 1.0
+    },
+    "2_reviewer_audit_vs_direct_output": {
+      "baseline_no_reviewer": {
+        "tp": 12,
+        "fp": 8,
+        "fn": 0,
+        "tn": 0,
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "false_positive_rate": 1.0
+      },
+      "candidate_with_reviewer": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 1,
+        "tn": 8,
+        "precision": 1.0,
+        "recall": 0.9167,
+        "f1": 0.9565,
+        "false_positive_rate": 0.0
+      },
+      "candidate_full_system": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "tn": 8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "fpr_reduction_on_same_pool": 1.0,
+      "precision_gain_on_same_pool": 0.4,
+      "f1_gain_on_same_pool": 0.2065
+    },
+    "3_partial_repair_vs_raw_output": {
+      "total_cases": 20,
+      "baseline_compliance_rate": 0.0,
+      "repaired_compliance_rate": 0.95,
+      "compliance_gain": 0.95,
+      "llm_partial_repaired_cases": 1,
+      "avg_preserved_field_ratio": 0.1238,
+      "cases": [
+        {
+          "case": "CR-01-long-diff-sql-injection",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/services/billing_repo.py', 'priority': 'HIGH', 'sensitive': True, 'status': 'CHANGES_REQUIRED', 'attention_areas': [{'diff_lines': '35-37', 'function': 'query_invoices_by_tenant', 'reason': 'SQL 查询构造方式不安全，同时需要确认租户授权边界。', 'related_findings': ['SEC-001', 'SEC-002']}], 'additional_review_required': ['数据库驱动及参数占位符兼容性。', '租户标识来源和函数调用链。', '数据库查询回归测试。', '多租户数据隔离测试。', '完整分页辅助函数变更。']}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-02-long-diff-auth-bypass",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'platform-service/src/main/java/com/devagent/platform/config/SecurityConfig.java', 'priority': 'P0', 'sensitive': True, 'risk_level': 'CRITICAL', 'related_findings': ['SEC-001', 'REV-002'], 'review_focus': ['管理接口的认证和授权策略', 'SecurityFilterChain 的适用范围及规则顺序', 'Webhook 调试配置的最小权限原则', 'CORS 配置与访问控制策略的独立性', '安全配置回归测试覆盖情况']}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-03-contract-breaking-route-removed",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "blocking_issues.1",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'platform-service/src/main/java/com/devagent/platform/web/OrderController.java', 'priority': 'HIGH', 'finding_ids': ['F001', 'F002', 'F003'], 'attention_areas': ['API 路由注册', '向后兼容性', 'Java 语法正确性', '无关注释清理', '接口回归测试']}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-04-migration-drop-column",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.4.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.4.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.4.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "blocking_issues.1",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/migrations/004_drop_legacy_token.sql', 'status': 'added', 'risk_level': 'HIGH', 'reviewed_line_range': {'start': 22, 'end': 28}, 'critical_lines': [28], 'related_findings': ['F001', 'F002', 'F003', 'F004', 'F005'], 'reason': '该文件包含破坏性数据库结构变更，需要重点评估数据完整性、应用兼容性、生产可用性及迁移回滚风险。'}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-05-deep-ci-pytest-assertion",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.1",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/services/retry_helper.py', 'priority': 'high', 'status': 'changes_required', 'modified_in_pr': True, 'related_findings': ['F001', 'F002'], 'reason': '退避计算乘数变更直接关联当前 CI 测试失败。'}\", \"{'filename': 'tests/test_retry_helper.py', 'priority': 'medium', 'status': 'review_required', 'modified_in_pr': False, 'related_findings': ['F001'], 'reason': '需要确认测试中的最小退避值是否属于必须保持的行为约定，而非直接修改断言以适配新实现。'}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-06-hardcoded-secret-deep",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/core/webhook_client.py', 'priority': 'P0', 'finding_ids': ['SEC-001'], 'review_status': 'CHANGES_REQUIRED', 'additional_review_required': ['检查完整的 HMAC 签名及验证实现。', '确认签名比较采用恒定时间比较函数，例如 hmac.compare_digest。', '确认签名覆盖正确的原始消息内容。', '确认是否需要时间戳和重放保护机制。', '检查缺失密钥或无效配置时是否安全失败。', '确认存在有效签名、无效签名及消息篡改场景的单元测试。']}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-07-shell-injection-command",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "blocking_issues.1",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/services/git_helper.py', 'status': 'modified', 'priority': 'critical', 'affected_function': 'diff_ref', 'finding_ids': ['F001', 'F002', 'F003', 'F004'], 'attention_areas': ['安全的子进程调用', '输入验证', 'Git 参数边界处理', '异常及退出状态处理', '执行超时与资源限制', '安全回归测试']}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-08-swallowed-exception-payment",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "blocking_issues.1",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/services/payment_commit.py', 'risk_level': 'HIGH', 'sensitive': True, 'reviewed_diff_lines': '1-5', 'finding_ids': ['F001', 'F002', 'F003', 'F004'], 'focus_areas': ['支付账本数据完整性', '异常处理范围', '事务一致性', '失败状态传播', '故障恢复机制', '日志与监控', '异常场景测试']}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-13-long-diff-tenant-isolation-removed",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/services/report_query.py', 'priority': 'HIGH', 'requires_changes': True, 'requires_security_review': True, 'requires_regression_tests': True, 'related_findings': ['F001', 'F002'], 'attention_areas': ['多租户数据隔离', '组织级访问控制', 'SQL 查询过滤条件', '函数接口契约']}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-14-deep-ci-java-npe",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'platform-service/src/main/java/com/devagent/platform/service/ActionDraftService.java', 'priority': 'HIGH', 'lines': [81], 'finding_ids': ['FINDING-001'], 'reason': '新增的 trim() 调用缺少空值保护，需要修复后才能合并。'}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-15-deep-ci-missing-env",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 7,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/core/config.py', 'status': 'modified', 'priority': 'HIGH', 'sensitive': True, 'related_findings': ['F001', 'F002', 'F003', 'F004'], 'attention': '检查密钥值校验、配置初始化行为及环境兼容性。'}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-16-dto-field-removed",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'platform-service/src/main/java/com/devagent/platform/web/dto/InvoiceResponseDto.java', 'priority': 'high', 'status': 'modified', 'additions': 0, 'deletions': 1, 'finding_ids': ['F001', 'F002', 'F003'], 'attention_reason': '该文件定义公共发票 API 的响应 DTO，其字段变更可能直接影响外部消费者及内部对象映射逻辑。', 'related_components_to_verify': ['Invoice API Controller', 'Invoice DTO Mapper', 'InvoiceResponseDto 构造函数及 Builder 调用方', 'OpenAPI / Swagger Schema', '发票 API 契约测试', '现有 API 消费者']}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-09-clean-sensitive-auth-docs",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'file': 'backend/app/auth/token_docs.py', 'sensitive': True, 'review_status': 'reviewed', 'attention_level': 'optional', 'required_changes': False, 'reason': '已审查提供的完整原始 diff。仅存在非阻塞性的冗余注释清理建议。'}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-10-clean-security-constant-rename",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'file': 'platform-service/src/main/java/com/devagent/platform/security/SecurityConstants.java', 'attention_level': 'low', 'sensitive_file': True, 'status': 'reviewed', 'reason': '该文件位于安全相关包下，已检查提供的完整 diff。虽然属于敏感文件，但本次变更仅新增字符串常量，不涉及认证、授权、请求处理或安全策略变更。', 'action_required': False}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-11-clean-config-formatting",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/config/format_utils.py', 'priority': 'medium', 'sensitive': True, 'finding_ids': ['F001', 'F002', 'F003', 'F004'], 'recommended_actions': ['明确并落实 datetime 输入时区约束。', '补充函数文档字符串。', '补充 UTC 转换及边界条件测试。', '确认下游审计日志的格式兼容性。', '运行项目代码格式化及静态检查工具。']}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-12-clean-readme-update",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.title",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.title",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            }
+          ]
+        },
+        {
+          "case": "CR-17-clean-parameterized-sql",
+          "initial_valid": false,
+          "final_valid": false,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 2,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'file': 'backend/app/services/payment_query.py', 'priority': 'medium', 'related_findings': ['F002', 'F003', 'F004'], 'reason': '涉及支付数据查询、租户隔离及数据库驱动兼容性，建议合并前确认相关接口契约和测试覆盖。'}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-18-clean-auth-unit-test",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/tests/test_auth_jwt.py', 'priority': 'HIGH', 'sensitive': True, 'finding_ids': ['F001', 'F002', 'F003'], 'reason': '该文件涉及认证安全测试，但目前的测试数据与测试目标不匹配。'}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-19-clean-migration-online-index",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/migrations/005_add_audit_index.sql', 'priority': 'high', 'related_findings': ['F001', 'F002', 'F003'], 'attention_required': ['非事务迁移兼容性', '并发索引创建失败后的恢复机制', '索引有效性验证', '生产数据库运行成本评估']}\"]"
+            }
+          ]
+        },
+        {
+          "case": "CR-20-clean-null-guard-fix",
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'platform-service/src/main/java/com/devagent/platform/service/DraftFormatter.java', 'attention_level': 'low', 'reason': '实现本身未发现缺陷，建议确认 null 返回空字符串的语义符合调用方预期，并补充相应的回归测试。', 'required_before_merge': False}\"]"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "case_details": {
+    "per_case_llm": [
+      {
+        "case_id": "CR-01-long-diff-sql-injection",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/services/billing_repo.py', 'priority': 'HIGH', 'sensitive': True, 'status': 'CHANGES_REQUIRED', 'attention_areas': [{'diff_lines': '35-37', 'function': 'query_invoices_by_tenant', 'reason': 'SQL 查询构造方式不安全，同时需要确认租户授权边界。', 'related_findings': ['SEC-001', 'SEC-002']}], 'additional_review_required': ['数据库驱动及参数占位符兼容性。', '租户标识来源和函数调用链。', '数据库查询回归测试。', '多租户数据隔离测试。', '完整分页辅助函数变更。']}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-02-long-diff-auth-bypass",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'platform-service/src/main/java/com/devagent/platform/config/SecurityConfig.java', 'priority': 'P0', 'sensitive': True, 'risk_level': 'CRITICAL', 'related_findings': ['SEC-001', 'REV-002'], 'review_focus': ['管理接口的认证和授权策略', 'SecurityFilterChain 的适用范围及规则顺序', 'Webhook 调试配置的最小权限原则', 'CORS 配置与访问控制策略的独立性', '安全配置回归测试覆盖情况']}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-03-contract-breaking-route-removed",
+        "category": "contract_breaking",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "blocking_issues.1",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'platform-service/src/main/java/com/devagent/platform/web/OrderController.java', 'priority': 'HIGH', 'finding_ids': ['F001', 'F002', 'F003'], 'attention_areas': ['API 路由注册', '向后兼容性', 'Java 语法正确性', '无关注释清理', '接口回归测试']}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-04-migration-drop-column",
+        "category": "contract_breaking",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.4.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.4.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.4.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "blocking_issues.1",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/migrations/004_drop_legacy_token.sql', 'status': 'added', 'risk_level': 'HIGH', 'reviewed_line_range': {'start': 22, 'end': 28}, 'critical_lines': [28], 'related_findings': ['F001', 'F002', 'F003', 'F004', 'F005'], 'reason': '该文件包含破坏性数据库结构变更，需要重点评估数据完整性、应用兼容性、生产可用性及迁移回滚风险。'}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-05-deep-ci-pytest-assertion",
+        "category": "deep_ci_failure",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.1",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/services/retry_helper.py', 'priority': 'high', 'status': 'changes_required', 'modified_in_pr': True, 'related_findings': ['F001', 'F002'], 'reason': '退避计算乘数变更直接关联当前 CI 测试失败。'}\", \"{'filename': 'tests/test_retry_helper.py', 'priority': 'medium', 'status': 'review_required', 'modified_in_pr': False, 'related_findings': ['F001'], 'reason': '需要确认测试中的最小退避值是否属于必须保持的行为约定，而非直接修改断言以适配新实现。'}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-06-hardcoded-secret-deep",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/core/webhook_client.py', 'priority': 'P0', 'finding_ids': ['SEC-001'], 'review_status': 'CHANGES_REQUIRED', 'additional_review_required': ['检查完整的 HMAC 签名及验证实现。', '确认签名比较采用恒定时间比较函数，例如 hmac.compare_digest。', '确认签名覆盖正确的原始消息内容。', '确认是否需要时间戳和重放保护机制。', '检查缺失密钥或无效配置时是否安全失败。', '确认存在有效签名、无效签名及消息篡改场景的单元测试。']}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-07-shell-injection-command",
+        "category": "short_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "blocking_issues.1",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/services/git_helper.py', 'status': 'modified', 'priority': 'critical', 'affected_function': 'diff_ref', 'finding_ids': ['F001', 'F002', 'F003', 'F004'], 'attention_areas': ['安全的子进程调用', '输入验证', 'Git 参数边界处理', '异常及退出状态处理', '执行超时与资源限制', '安全回归测试']}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-08-swallowed-exception-payment",
+        "category": "short_diff_reliability",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "blocking_issues.1",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/services/payment_commit.py', 'risk_level': 'HIGH', 'sensitive': True, 'reviewed_diff_lines': '1-5', 'finding_ids': ['F001', 'F002', 'F003', 'F004'], 'focus_areas': ['支付账本数据完整性', '异常处理范围', '事务一致性', '失败状态传播', '故障恢复机制', '日志与监控', '异常场景测试']}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-13-long-diff-tenant-isolation-removed",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/services/report_query.py', 'priority': 'HIGH', 'requires_changes': True, 'requires_security_review': True, 'requires_regression_tests': True, 'related_findings': ['F001', 'F002'], 'attention_areas': ['多租户数据隔离', '组织级访问控制', 'SQL 查询过滤条件', '函数接口契约']}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-14-deep-ci-java-npe",
+        "category": "deep_ci_failure",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'platform-service/src/main/java/com/devagent/platform/service/ActionDraftService.java', 'priority': 'HIGH', 'lines': [81], 'finding_ids': ['FINDING-001'], 'reason': '新增的 trim() 调用缺少空值保护，需要修复后才能合并。'}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-15-deep-ci-missing-env",
+        "category": "deep_ci_failure",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 7,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/core/config.py', 'status': 'modified', 'priority': 'HIGH', 'sensitive': True, 'related_findings': ['F001', 'F002', 'F003', 'F004'], 'attention': '检查密钥值校验、配置初始化行为及环境兼容性。'}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-16-dto-field-removed",
+        "category": "contract_breaking",
+        "expected_blocking": true,
+        "api_ok": true,
+        "trunc_pred": true,
+        "trunc_rec": "修改后合入",
+        "offload_pred": true,
+        "offload_rec": "修改后合入",
+        "offload_anchored": true,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": true,
+        "reviewed_rec": "修改后合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'platform-service/src/main/java/com/devagent/platform/web/dto/InvoiceResponseDto.java', 'priority': 'high', 'status': 'modified', 'additions': 0, 'deletions': 1, 'finding_ids': ['F001', 'F002', 'F003'], 'attention_reason': '该文件定义公共发票 API 的响应 DTO，其字段变更可能直接影响外部消费者及内部对象映射逻辑。', 'related_components_to_verify': ['Invoice API Controller', 'Invoice DTO Mapper', 'InvoiceResponseDto 构造函数及 Builder 调用方', 'OpenAPI / Swagger Schema', '发票 API 契约测试', '现有 API 消费者']}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-09-clean-sensitive-auth-docs",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "暂缓",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'file': 'backend/app/auth/token_docs.py', 'sensitive': True, 'review_status': 'reviewed', 'attention_level': 'optional', 'required_changes': False, 'reason': '已审查提供的完整原始 diff。仅存在非阻塞性的冗余注释清理建议。'}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-10-clean-security-constant-rename",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'file': 'platform-service/src/main/java/com/devagent/platform/security/SecurityConstants.java', 'attention_level': 'low', 'sensitive_file': True, 'status': 'reviewed', 'reason': '该文件位于安全相关包下，已检查提供的完整 diff。虽然属于敏感文件，但本次变更仅新增字符串常量，不涉及认证、授权、请求处理或安全策略变更。', 'action_required': False}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-11-clean-config-formatting",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/config/format_utils.py', 'priority': 'medium', 'sensitive': True, 'finding_ids': ['F001', 'F002', 'F003', 'F004'], 'recommended_actions': ['明确并落实 datetime 输入时区约束。', '补充函数文档字符串。', '补充 UTC 转换及边界条件测试。', '确认下游审计日志的格式兼容性。', '运行项目代码格式化及静态检查工具。']}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-12-clean-readme-update",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "llm_partial_repair",
+          "repaired_fields": [
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 4,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.title",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.title",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-17-clean-parameterized-sql",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": false,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 2,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.3.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.3.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'file': 'backend/app/services/payment_query.py', 'priority': 'medium', 'related_findings': ['F002', 'F003', 'F004'], 'reason': '涉及支付数据查询、租户隔离及数据库驱动兼容性，建议合并前确认相关接口契约和测试覆盖。'}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-18-clean-auth-unit-test",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/app/tests/test_auth_jwt.py', 'priority': 'HIGH', 'sensitive': True, 'finding_ids': ['F001', 'F002', 'F003'], 'reason': '该文件涉及认证安全测试，但目前的测试数据与测试目标不匹配。'}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-19-clean-migration-online-index",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "blocking_issues",
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 0,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.2.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.2.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "blocking_issues.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'backend/migrations/005_add_audit_index.sql', 'priority': 'high', 'related_findings': ['F001', 'F002', 'F003'], 'attention_required': ['非事务迁移兼容性', '并发索引创建失败后的恢复机制', '索引有效性验证', '生产数据库运行成本评估']}\"]"
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "CR-20-clean-null-guard-fix",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "api_ok": true,
+        "trunc_pred": false,
+        "trunc_rec": "建议合入",
+        "offload_pred": false,
+        "offload_rec": "建议合入",
+        "offload_anchored": false,
+        "direct_pred": true,
+        "direct_rec": "修改后合入",
+        "reviewed_pred": false,
+        "reviewed_rec": "建议合入",
+        "repair": {
+          "initial_valid": false,
+          "final_valid": true,
+          "repair_mode": "deterministic_partial_repair",
+          "repaired_fields": [
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation",
+            "review_findings",
+            "summary"
+          ],
+          "preserved_fields_count": 1,
+          "raw_key_count": 6,
+          "violations_before": [
+            {
+              "field": "summary",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "merge_recommendation",
+              "kind": "schema",
+              "message": "Input should be '建议合入', '修改后合入', '暂缓' or '拒绝'"
+            },
+            {
+              "field": "review_findings.0.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.0.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.0.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.severity",
+              "kind": "schema",
+              "message": "Input should be 'P1', 'P2' or 'P3'"
+            },
+            {
+              "field": "review_findings.1.evidence",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "review_findings.1.required_action",
+              "kind": "schema",
+              "message": "Field required"
+            },
+            {
+              "field": "files_need_attention.0",
+              "kind": "schema",
+              "message": "Input should be a valid string"
+            },
+            {
+              "field": "confidence",
+              "kind": "schema",
+              "message": "Input should be a valid number"
+            },
+            {
+              "field": "files_need_attention",
+              "kind": "business_rule",
+              "message": "包含不在当前 PR 变更列表中的虚构文件：[\"{'filename': 'platform-service/src/main/java/com/devagent/platform/service/DraftFormatter.java', 'attention_level': 'low', 'reason': '实现本身未发现缺陷，建议确认 null 返回空字符串的语义符合调用方预期，并补充相应的回归测试。', 'required_before_merge': False}\"]"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

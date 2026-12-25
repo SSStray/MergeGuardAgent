@@ -1,0 +1,14 @@
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+
+model_list:
+  - model_name: gpt-4o-mini
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/UPSTREAM_API_KEY
+      api_base: os.environ/UPSTREAM_BASE_URL
+  - model_name: gpt-4o
+    litellm_params:
+      model: openai/gpt-4o
+      api_key: os.environ/UPSTREAM_API_KEY
+      api_base: os.environ/UPSTREAM_BASE_URL

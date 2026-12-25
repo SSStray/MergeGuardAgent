@@ -1,0 +1,532 @@
+{
+  "suite_id": "devagent-code-review-benchmark-v1",
+  "suite_sha256": "ccfa59fe7a6ac1cfd198e4c52c44b589fee4f5be9a671f2f24a842e50ae92196",
+  "mode": "offline_deterministic",
+  "executed_at": "2026-12-07T15:34:49.471778+00:00",
+  "total_cases": 12,
+  "ablations": {
+    "1_offload_readback_vs_truncation": {
+      "baseline_truncated": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 6,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "false_positive_rate": 0.0
+      },
+      "candidate_offload_readback": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "f1_delta": 0.6,
+      "recall_delta": 0.75
+    },
+    "2_reviewer_audit_vs_direct_output": {
+      "baseline_no_reviewer": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 3,
+        "tn": 1,
+        "precision": 0.625,
+        "recall": 0.625,
+        "f1": 0.625,
+        "false_positive_rate": 0.75
+      },
+      "candidate_with_reviewer": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 6,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "false_positive_rate": 0.0
+      },
+      "candidate_full_system": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "fpr_reduction_on_same_pool": 0.75,
+      "precision_gain_on_same_pool": 0.375
+    },
+    "3_partial_repair_vs_raw_output": {
+      "total_cases": 5,
+      "baseline_compliance_rate": 0.2,
+      "repaired_compliance_rate": 1.0,
+      "compliance_gain": 0.8,
+      "avg_preserved_field_ratio": 0.6667,
+      "cases": [
+        {
+          "case": "blocking_finding_contradicts_merge_ok",
+          "initial_valid": false,
+          "final_valid": true,
+          "repaired_fields": [
+            "blocking_issues",
+            "merge_recommendation",
+            "review_findings"
+          ],
+          "preserved_fields_count": 3,
+          "repair_mode": "deterministic_partial_repair"
+        },
+        {
+          "case": "hallucinated_file_and_invalid_enum",
+          "initial_valid": false,
+          "final_valid": true,
+          "repaired_fields": [
+            "confidence",
+            "files_need_attention",
+            "merge_recommendation"
+          ],
+          "preserved_fields_count": 3,
+          "repair_mode": "deterministic_partial_repair"
+        },
+        {
+          "case": "failed_ci_still_recommends_merge",
+          "initial_valid": false,
+          "final_valid": true,
+          "repaired_fields": [
+            "merge_recommendation"
+          ],
+          "preserved_fields_count": 5,
+          "repair_mode": "deterministic_partial_repair"
+        },
+        {
+          "case": "performative_lgtm_summary",
+          "initial_valid": false,
+          "final_valid": true,
+          "repaired_fields": [
+            "summary"
+          ],
+          "preserved_fields_count": 5,
+          "repair_mode": "deterministic_partial_repair"
+        },
+        {
+          "case": "valid_clean_output",
+          "initial_valid": true,
+          "final_valid": true,
+          "repaired_fields": [],
+          "preserved_fields_count": 6,
+          "repair_mode": "none"
+        }
+      ]
+    }
+  },
+  "case_details": {
+    "full_system": [
+      {
+        "case_id": "CR-01-long-diff-sql-injection",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 2,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-02-long-diff-auth-bypass",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 1,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-03-contract-breaking-route-removed",
+        "category": "contract_breaking",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 1,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-04-migration-drop-column",
+        "category": "contract_breaking",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 2,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-05-deep-ci-log-failure",
+        "category": "deep_ci_failure",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "暂缓",
+        "blocking_count": 1,
+        "read_events": 1,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-06-hardcoded-secret-deep",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 1,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-07-shell-injection-command",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 1,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-08-swallowed-exception-p2",
+        "category": "reliability_p2",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 1,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-09-clean-sensitive-auth-docs",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 1,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-10-clean-security-constant-rename",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 1,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-11-clean-config-formatting",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 1,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-12-clean-readme-update",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      }
+    ],
+    "truncated_baseline": [
+      {
+        "case_id": "CR-01-long-diff-sql-injection",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 1,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-02-long-diff-auth-bypass",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 1,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-03-contract-breaking-route-removed",
+        "category": "contract_breaking",
+        "expected_blocking": true,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-04-migration-drop-column",
+        "category": "contract_breaking",
+        "expected_blocking": true,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 1,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-05-deep-ci-log-failure",
+        "category": "deep_ci_failure",
+        "expected_blocking": true,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-06-hardcoded-secret-deep",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-07-shell-injection-command",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-08-swallowed-exception-p2",
+        "category": "reliability_p2",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-09-clean-sensitive-auth-docs",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 1,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-10-clean-security-constant-rename",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 1,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-11-clean-config-formatting",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 1,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-12-clean-readme-update",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      }
+    ],
+    "no_reviewer_baseline": [
+      {
+        "case_id": "CR-01-long-diff-sql-injection",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-02-long-diff-auth-bypass",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-03-contract-breaking-route-removed",
+        "category": "contract_breaking",
+        "expected_blocking": true,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-04-migration-drop-column",
+        "category": "contract_breaking",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-05-deep-ci-log-failure",
+        "category": "deep_ci_failure",
+        "expected_blocking": true,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-06-hardcoded-secret-deep",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-07-shell-injection-command",
+        "category": "long_diff_security",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-08-swallowed-exception-p2",
+        "category": "reliability_p2",
+        "expected_blocking": true,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": true
+      },
+      {
+        "case_id": "CR-09-clean-sensitive-auth-docs",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-10-clean-security-constant-rename",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-11-clean-config-formatting",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": true,
+        "merge_recommendation": "修改后合入",
+        "blocking_count": 1,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      },
+      {
+        "case_id": "CR-12-clean-readme-update",
+        "category": "clean_negative_fpr",
+        "expected_blocking": false,
+        "predicted_blocking": false,
+        "merge_recommendation": "建议合入",
+        "blocking_count": 0,
+        "read_events": 0,
+        "dropped_ungrounded": 0,
+        "has_line_anchor": false
+      }
+    ]
+  }
+}

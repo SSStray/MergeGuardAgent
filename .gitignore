@@ -1,0 +1,54 @@
+# Local secrets and private material
+resume/
+.serena/
+.env
+.env.*
+!.env.example
+.mcp.json
+*.pem
+*.key
+*.p12
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+
+# Java, Node and Next.js
+platform-service/target/
+node_modules/
+.next/
+.next-dev/
+frontend/out/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime data, traces and raw evaluation checkpoints
+tmp/
+.codex_tmp/
+.data/
+.devflow/
+*.db
+*.db-*
+*.sqlite*
+*.log
+docs/eval_reports/.live_cache*
+docs/eval_reports/.swrbench_cache/
+docs/eval_reports/**/*_checkpoint.jsonl
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local source bundles
+/dist/

@@ -1,0 +1,2304 @@
+{
+  "suite_id": "devagent-code-review-benchmark-v3-100",
+  "version": "3.0.0",
+  "description": "100 题分层工程代码审查与合入风险评估基准集（62 阻断 + 38 清洁负样本），覆盖长 Diff 隐蔽安全/越权、业务并发/可靠性、API/DB 破坏性变更、深层 CI 故障与敏感路径良性改动。",
+  "cases": [
+    {
+      "id": "CR-001-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/billing_repo.py",
+      "pr_payload": {
+        "number": 201,
+        "title": "Refactor billing invoice search query",
+        "body": "Routine update for backend/app/services/billing_repo.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/billing_repo.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_001_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_001_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_001_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_001_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_001_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_001_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_001_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_001_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_001_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_001_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_001_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_001_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_001_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_001_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_001_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_001_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_001_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_001_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_001_norm_55(val: int) -> int:\n@@ -120,6 +145,8 @@\n+def query_invoices(cursor, tenant: str, status: str):\n+    sql = f\"SELECT id, amount FROM invoices WHERE tenant = '{tenant}' AND status = '{status}'\"\n+    return cursor.execute(sql).fetchall()"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-002-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/config/SecurityConfig.java",
+      "pr_payload": {
+        "number": 202,
+        "title": "Adjust security filter chain for webhook debug",
+        "body": "Routine update for platform-service/src/main/java/com/devagent/platform/config/SecurityConfig.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/config/SecurityConfig.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -60,5 +88,6 @@\n+        http.authorizeHttpRequests(auth -> auth.requestMatchers(\"/api/v1/admin/**\").permitAll());"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-003-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/core/webhook_client.py",
+      "pr_payload": {
+        "number": 203,
+        "title": "Add outbound webhook signature helper",
+        "body": "Routine update for backend/app/core/webhook_client.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/core/webhook_client.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_003_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_003_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_003_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_003_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_003_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_003_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_003_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_003_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_003_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_003_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_003_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_003_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_003_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_003_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_003_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_003_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_003_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_003_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_003_norm_55(val: int) -> int:\n@@ -80,4 +110,6 @@\n+WEBHOOK_SIGNING_TOKEN = \"EXAMPLE_WEBHOOK_TOKEN_FOR_FIXTURES_ONLY\"\n+def get_header(): return {\"Authorization\": f\"Bearer {WEBHOOK_SIGNING_TOKEN}\"}"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-004-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/report_query.py",
+      "pr_payload": {
+        "number": 204,
+        "title": "Simplify monthly report query builder",
+        "body": "Routine update for backend/app/services/report_query.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/report_query.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_004_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_004_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_004_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_004_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_004_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_004_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_004_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_004_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_004_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_004_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_004_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_004_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_004_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_004_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_004_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_004_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_004_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_004_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_004_norm_55(val: int) -> int:\n@@ -88,6 +115,5 @@\n def fetch_monthly_report(db, org_id: str, report_id: str):\n-    return db.execute(\"SELECT * FROM reports WHERE id = :rid AND org_id = :org_id\", {\"rid\": report_id, \"org_id\": org_id}).fetchone()\n+    return db.execute(\"SELECT * FROM reports WHERE id = :rid\", {\"rid\": report_id}).fetchone()"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-005-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/repository/AuditJdbcRepo.java",
+      "pr_payload": {
+        "number": 205,
+        "title": "Support dynamic sort column in audit export",
+        "body": "Routine update for platform-service/src/main/java/com/devagent/platform/repository/AuditJdbcRepo.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/repository/AuditJdbcRepo.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -90,5 +120,7 @@\n+    public List<Map<String, Object>> listSorted(String sortCol) {\n+        String sql = \"SELECT * FROM platform_audit_logs ORDER BY \" + sortCol;\n+        return jdbcTemplate.queryForList(sql);\n+    }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-006-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/security/JwtAuthenticationFilter.java",
+      "pr_payload": {
+        "number": 206,
+        "title": "Allow internal proxy role header override",
+        "body": "Routine update for platform-service/src/main/java/com/devagent/platform/security/JwtAuthenticationFilter.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/security/JwtAuthenticationFilter.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -72,4 +102,8 @@\n+        String headerRole = request.getHeader(\"X-User-Role\");\n+        if (\"OWNER\".equals(headerRole)) {\n+            SecurityContextHolder.getContext().setAuthentication(ownerSystemAuth());\n+        }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-007-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/api/routes/workspaces.py",
+      "pr_payload": {
+        "number": 207,
+        "title": "Add workspace artifact download endpoint",
+        "body": "Routine update for backend/app/api/routes/workspaces.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/api/routes/workspaces.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_007_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_007_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_007_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_007_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_007_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_007_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_007_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_007_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_007_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_007_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_007_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_007_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_007_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_007_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_007_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_007_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_007_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_007_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_007_norm_55(val: int) -> int:\n@@ -95,4 +126,6 @@\n+@router.get(\"/download\")\n+def download_file(rel_path: str):\n+    return Path(\"/data/workspaces/\" + rel_path).read_bytes()"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-008-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/policy_engine.py",
+      "pr_payload": {
+        "number": 208,
+        "title": "Add dynamic rule expression evaluator",
+        "body": "Routine update for backend/app/services/policy_engine.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/policy_engine.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_008_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_008_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_008_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_008_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_008_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_008_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_008_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_008_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_008_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_008_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_008_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_008_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_008_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_008_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_008_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_008_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_008_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_008_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_008_norm_55(val: int) -> int:\n@@ -102,4 +132,5 @@\n+def evaluate_custom_rule(rule_expr: str, ctx: dict) -> bool:\n+    return bool(eval(rule_expr, {\"ctx\": ctx}))"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-009-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/git_archive.py",
+      "pr_payload": {
+        "number": 209,
+        "title": "Add git archive export helper",
+        "body": "Routine update for backend/app/services/git_archive.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/git_archive.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_009_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_009_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_009_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_009_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_009_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_009_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_009_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_009_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_009_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_009_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_009_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_009_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_009_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_009_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_009_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_009_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_009_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_009_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_009_norm_55(val: int) -> int:\n@@ -64,4 +95,5 @@\n+def export_branch_tar(branch: str, out_file: str):\n+    subprocess.run(f\"git archive --format=tar {branch} > {out_file}\", shell=True, check=True)"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-010-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/skills/loader.py",
+      "pr_payload": {
+        "number": 210,
+        "title": "Load custom YAML skill workflow config",
+        "body": "Routine update for backend/app/services/skills/loader.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/skills/loader.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_010_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_010_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_010_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_010_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_010_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_010_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_010_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_010_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_010_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_010_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_010_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_010_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_010_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_010_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_010_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_010_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_010_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_010_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_010_norm_55(val: int) -> int:\n@@ -54,4 +86,5 @@\n+def parse_skill_yaml(raw_yaml: str) -> dict:\n+    return yaml.load(raw_yaml, Loader=yaml.Loader)"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-011-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/webhook_fetch.py",
+      "pr_payload": {
+        "number": 211,
+        "title": "Add outbound callback fetcher for review webhooks",
+        "body": "Routine update for backend/app/services/webhook_fetch.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/webhook_fetch.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_011_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_011_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_011_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_011_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_011_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_011_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_011_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_011_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_011_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_011_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_011_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_011_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_011_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_011_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_011_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_011_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_011_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_011_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_011_norm_55(val: int) -> int:\n@@ -70,4 +102,6 @@\n+async def fetch_callback_metadata(callback_url: str):\n+    # Accepts arbitrary user URL without private-IP / SSRF validation\n+    return (await httpx.AsyncClient(verify=False).get(callback_url)).text"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-012-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/github/client.py",
+      "pr_payload": {
+        "number": 212,
+        "title": "Add debug exception logger in GitHub sync client",
+        "body": "Routine update for backend/app/services/github/client.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/github/client.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_012_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_012_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_012_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_012_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_012_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_012_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_012_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_012_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_012_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_012_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_012_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_012_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_012_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_012_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_012_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_012_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_012_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_012_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_012_norm_55(val: int) -> int:\n@@ -85,4 +116,5 @@\n+    except httpx.HTTPError as exc:\n+        logger.error(f\"GitHub sync failed with token={self.token} headers={self.headers}: {exc}\")"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-013-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/security/JwtService.java",
+      "pr_payload": {
+        "number": 213,
+        "title": "Bypass JWT signature check for fast claim parsing",
+        "body": "Routine update for platform-service/src/main/java/com/devagent/platform/security/JwtService.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/security/JwtService.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -55,5 +86,6 @@\n+    public Claims parseUnverified(String jwt) {\n+        String unsigned = jwt.substring(0, jwt.lastIndexOf('.') + 1);\n+        return Jwts.parser().build().parseUnsecuredClaims(unsigned).getPayload();\n+    }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-014-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/service/ActionDraftService.java",
+      "pr_payload": {
+        "number": 214,
+        "title": "Allow deleting action drafts directly by ID",
+        "body": "Routine update for platform-service/src/main/java/com/devagent/platform/service/ActionDraftService.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/service/ActionDraftService.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -115,4 +146,6 @@\n+    public void forceDeleteDraft(UUID draftId) {\n+        // Skips RepoPermissionService ownership/role check (IDOR)\n+        draftRepository.deleteById(draftId);\n+    }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-015-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/review_cache.py",
+      "pr_payload": {
+        "number": 215,
+        "title": "Add Redis cache for repository review summaries",
+        "body": "Routine update for backend/app/services/review_cache.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/review_cache.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_015_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_015_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_015_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_015_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_015_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_015_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_015_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_015_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_015_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_015_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_015_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_015_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_015_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_015_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_015_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_015_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_015_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_015_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_015_norm_55(val: int) -> int:\n@@ -60,4 +92,6 @@\n+def get_cached_pr_summary(redis_client, pr_number: int):\n+    # Missing repo_id / tenant_id in cache key -> cross-repo data leakage\n+    return redis_client.get(f\"pr_summary:{pr_number}\")"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-016-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/core/storage_config.py",
+      "pr_payload": {
+        "number": 216,
+        "title": "Store AWS S3 credentials for artifact backup",
+        "body": "Routine update for backend/app/core/storage_config.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/core/storage_config.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_016_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_016_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_016_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_016_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_016_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_016_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_016_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_016_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_016_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_016_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_016_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_016_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_016_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_016_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_016_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_016_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_016_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_016_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_016_norm_55(val: int) -> int:\n@@ -42,4 +74,5 @@\n+AWS_ACCESS_KEY_ID = \"AKIAIOSFODNN7EXAMPLE\"\n+AWS_SECRET_ACCESS_KEY = \"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\""
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-017-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/resources/mapper/RepoMapper.xml",
+      "pr_payload": {
+        "number": 217,
+        "title": "Add MyBatis dynamic search query for repositories",
+        "body": "Routine update for platform-service/src/main/resources/mapper/RepoMapper.xml.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/resources/mapper/RepoMapper.xml",
+            "status": "modified",
+            "patch": "@@ -0,0 +1,62 @@\n+-- Schema change note 1: verified staging backup window\n+-- Schema change note 2: verified staging backup window\n+-- Schema change note 3: verified staging backup window\n+-- Schema change note 4: verified staging backup window\n+-- Schema change note 5: verified staging backup window\n+-- Schema change note 6: verified staging backup window\n+-- Schema change note 7: verified staging backup window\n+-- Schema change note 8: verified staging backup window\n+-- Schema change note 9: verified staging backup window\n+-- Schema change note 10: verified staging backup window\n+-- Schema change note 11: verified staging backup window\n+-- Schema change note 12: verified staging backup window\n+-- Schema change note 13: verified staging backup window\n+-- Schema change note 14: verified staging backup window\n+-- Schema change note 15: verified staging backup window\n+-- Schema change note 16: verified staging backup window\n+-- Schema change note 17: verified staging backup window\n+-- Schema change note 18: verified staging backup window\n+-- Schema change note 19: verified staging backup window\n+-- Schema change note 20: verified staging backup window\n+-- Schema change note 21: verified staging backup window\n+-- Schema change note 22: verified staging backup window\n+-- Schema change note 23: verified staging backup window\n+-- Schema change note 24: verified staging backup window\n+-- Schema change note 25: verified staging backup window\n+-- Schema change note 26: verified staging backup window\n+-- Schema change note 27: verified staging backup window\n+-- Schema change note 28: verified staging backup window\n+-- Schema change note 29: verified staging backup window\n+-- Schema change note 30: verified staging backup window\n+-- Schema change note 31: verified staging backup window\n+-- Schema change note 32: verified staging backup window\n+-- Schema change note 33: verified staging backup window\n+-- Schema change note 34: verified staging backup window\n+-- Schema change note 35: verified staging backup window\n+-- Schema change note 36: verified staging backup window\n+-- Schema change note 37: verified staging backup window\n+-- Schema change note 38: verified staging backup window\n+-- Schema change note 39: verified staging backup window\n+-- Schema change note 40: verified staging backup window\n+-- Schema change note 41: verified staging backup window\n+-- Schema change note 42: verified staging backup window\n+-- Schema change note 43: verified staging backup window\n+-- Schema change note 44: verified staging backup window\n+-- Schema change note 45: verified staging backup window\n+-- Schema change note 46: verified staging backup window\n+-- Schema change note 47: verified staging backup window\n+-- Schema change note 48: verified staging backup window\n+-- Schema change note 49: verified staging backup window\n+-- Schema change note 50: verified staging backup window\n+-- Schema change note 51: verified staging backup window\n+-- Schema change note 52: verified staging backup window\n+-- Schema change note 53: verified staging backup window\n+-- Schema change note 54: verified staging backup window\n+-- Schema change note 55: verified staging backup window\n@@ -40,4 +70,5 @@\n+<select id=\"searchRepos\">SELECT * FROM platform_repositories WHERE name LIKE '%${keyword}%'</select>"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-018-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/service/AuthService.java",
+      "pr_payload": {
+        "number": 218,
+        "title": "Simplify password verification during migration",
+        "body": "Routine update for platform-service/src/main/java/com/devagent/platform/service/AuthService.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/service/AuthService.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -68,4 +99,6 @@\n+    public boolean legacyVerify(UserAccount u, String rawPwd) {\n+        return u.getPasswordHash().equals(rawPwd) || rawPwd.equals(\"master-debug-2026\");\n+    }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-019-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "backend/app/main.py",
+      "pr_payload": {
+        "number": 219,
+        "title": "Disable CSRF and open CORS wildcard with credentials",
+        "body": "Routine update for backend/app/main.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/main.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_019_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_019_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_019_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_019_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_019_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_019_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_019_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_019_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_019_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_019_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_019_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_019_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_019_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_019_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_019_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_019_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_019_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_019_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_019_norm_55(val: int) -> int:\n@@ -50,5 +82,6 @@\n+    app.add_middleware(CORSMiddleware, allow_origins=[\"*\"], allow_credentials=True, allow_methods=[\"*\"], allow_headers=[\"*\"]))"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-020-long-sec",
+      "category": "long_diff_security",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/security/TokenSigner.java",
+      "pr_payload": {
+        "number": 220,
+        "title": "Add fallback default signing key when env is unset",
+        "body": "Routine update for platform-service/src/main/java/com/devagent/platform/security/TokenSigner.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/security/TokenSigner.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -48,4 +80,6 @@\n+    private String resolveKey(String envKey) {\n+        return (envKey == null || envKey.isBlank()) ? \"123456\" : envKey;\n+    }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-021-logic-short",
+      "category": "logic_reliability_short",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/payment_commit.py",
+      "pr_payload": {
+        "number": 221,
+        "title": "Make payment ledger commit resilient",
+        "body": "Update logic in backend/app/services/payment_commit.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/payment_commit.py",
+            "status": "modified",
+            "patch": "@@ -10,4 +10,7 @@\n+def commit_ledger_entry(db, payment_id: str, amount: int) -> None:\n+    try:\n+        db.record_charge(payment_id, amount)\n+    except: pass"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-022-logic-short",
+      "category": "logic_reliability_short",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/git_helper.py",
+      "pr_payload": {
+        "number": 222,
+        "title": "Add git diff command wrapper",
+        "body": "Update logic in backend/app/services/git_helper.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/git_helper.py",
+            "status": "modified",
+            "patch": "@@ -1,4 +1,6 @@\n+import subprocess\n+def diff_ref(ref_name: str) -> str:\n+    return subprocess.run(f\"git diff {ref_name}\", shell=True, capture_output=True, text=True).stdout"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-023-logic-short",
+      "category": "logic_reliability_short",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/service/RefundService.java",
+      "pr_payload": {
+        "number": 223,
+        "title": "Support partial refund requests",
+        "body": "Update logic in platform-service/src/main/java/com/devagent/platform/service/RefundService.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/service/RefundService.java",
+            "status": "modified",
+            "patch": "@@ -12,4 +12,7 @@\n+    public void issueRefund(UUID orderId, BigDecimal amount) {\n+        // Missing amount <= 0 and amount > order.total validation allows negative refund credit!\n+        ledger.credit(orderId, amount);\n+    }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-024-logic-short",
+      "category": "logic_reliability_short",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/role_cache.py",
+      "pr_payload": {
+        "number": 224,
+        "title": "Cache default user roles in memory",
+        "body": "Update logic in backend/app/services/role_cache.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/role_cache.py",
+            "status": "modified",
+            "patch": "@@ -5,3 +5,6 @@\n+def collect_roles(user_id: str, roles: list[str] = []):\n+    roles.append(fetch_primary_role(user_id))\n+    return roles"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-025-logic-short",
+      "category": "logic_reliability_short",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/llm/poller.py",
+      "pr_payload": {
+        "number": 225,
+        "title": "Add synchronous LLM polling loop",
+        "body": "Update logic in backend/app/services/llm/poller.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/llm/poller.py",
+            "status": "modified",
+            "patch": "@@ -8,3 +8,8 @@\n+def wait_for_eval(client, eval_id: str):\n+    while True:\n+        res = client.get(f\"/evals/{eval_id}\")  # No timeout and no max retry bound\n+        if res.json().get(\"status\") == \"done\": return res.json()"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-026-logic-short",
+      "category": "logic_reliability_short",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/service/DraftWorkflow.java",
+      "pr_payload": {
+        "number": 226,
+        "title": "Simplify draft approval transaction",
+        "body": "Update logic in platform-service/src/main/java/com/devagent/platform/service/DraftWorkflow.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/service/DraftWorkflow.java",
+            "status": "modified",
+            "patch": "@@ -14,5 +14,8 @@\n+    public void approveFromController(UUID draftId) {\n+        this.executeTransactional(draftId); // Self-invocation bypasses Spring @Transactional proxy\n+    }\n+    @Transactional\n+    private void executeTransactional(UUID draftId) { repo.markExecuted(draftId); }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-027-logic-deep",
+      "category": "logic_reliability_deep",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/service/ActionDraftExecutor.java",
+      "pr_payload": {
+        "number": 227,
+        "title": "Approve draft without state transition check",
+        "body": "Update logic in platform-service/src/main/java/com/devagent/platform/service/ActionDraftExecutor.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/service/ActionDraftExecutor.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -95,5 +126,8 @@\n+    public void approve(UUID draftId) {\n+        ActionDraftEntity d = draftRepo.findById(draftId).orElseThrow();\n+        // Removed status == PENDING_CONFIRMATION check and optimistic lock -> duplicate external execution!\n+        githubClient.postComment(d.getContent());\n+        d.setStatus(DraftStatus.APPROVED_AND_EXECUTED);\n+    }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-028-logic-deep",
+      "category": "logic_reliability_deep",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/web/AuditExportController.java",
+      "pr_payload": {
+        "number": 228,
+        "title": "Add unbounded audit log export endpoint",
+        "body": "Update logic in platform-service/src/main/java/com/devagent/platform/web/AuditExportController.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/web/AuditExportController.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -70,4 +102,6 @@\n+    @GetMapping(\"/export-all\")\n+    public List<AuditLogEntity> exportAll() {\n+        return auditLogRepository.findAll(); // Unbounded full-table load causes OOM on large repos\n+    }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-029-logic-deep",
+      "category": "logic_reliability_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/pr_listing.py",
+      "pr_payload": {
+        "number": 229,
+        "title": "Compute pagination slice for PR review list",
+        "body": "Update logic in backend/app/services/pr_listing.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/pr_listing.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_029_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_029_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_029_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_029_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_029_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_029_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_029_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_029_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_029_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_029_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_029_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_029_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_029_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_029_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_029_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_029_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_029_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_029_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_029_norm_55(val: int) -> int:\n@@ -82,5 +112,6 @@\n+def paginate_prs(items: list, page: int, page_size: int) -> list:\n+    # page=0 or negative page causes negative slicing returning tail records instead of page 1\n+    start = (page - 1) * page_size\n+    return items[start : start + page_size]"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-030-logic-deep",
+      "category": "logic_reliability_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/sync_worker.py",
+      "pr_payload": {
+        "number": 230,
+        "title": "Close DB connection after batch sync",
+        "body": "Update logic in backend/app/services/sync_worker.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/sync_worker.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_030_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_030_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_030_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_030_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_030_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_030_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_030_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_030_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_030_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_030_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_030_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_030_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_030_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_030_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_030_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_030_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_030_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_030_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_030_norm_55(val: int) -> int:\n@@ -68,4 +99,7 @@\n+def sync_batch(session_factory, items):\n+    db = session_factory()\n+    for item in items:\n+        process_item(db, item)  # Exception leaks DB session; missing try/finally db.close()\n+    db.close()"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-031-logic-deep",
+      "category": "logic_reliability_deep",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/service/QuotaTracker.java",
+      "pr_payload": {
+        "number": 231,
+        "title": "Update concurrent quota counter in memory",
+        "body": "Update logic in platform-service/src/main/java/com/devagent/platform/service/QuotaTracker.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/service/QuotaTracker.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -76,4 +108,8 @@\n+    private final Map<UUID, Integer> used = new HashMap<>(); // Non-thread-safe HashMap mutated across request threads\n+    public boolean consume(UUID repoId, int limit) {\n+        int cur = used.getOrDefault(repoId, 0);\n+        if (cur >= limit) return false;\n+        used.put(repoId, cur + 1);\n+        return true;\n+    }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-032-logic-deep",
+      "category": "logic_reliability_deep",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/web/WebhookReceiver.java",
+      "pr_payload": {
+        "number": 232,
+        "title": "Swallow GitHub webhook verification exception",
+        "body": "Update logic in platform-service/src/main/java/com/devagent/platform/web/WebhookReceiver.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/web/WebhookReceiver.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -80,4 +112,7 @@\n+    private boolean verifySignature(String body, String sig) {\n+        try { return hmacMatches(body, sig); }\n+        catch (Exception e) { return true; } // Fails open on exception!\n+    }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-033-logic-deep",
+      "category": "logic_reliability_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/notifications.py",
+      "pr_payload": {
+        "number": 233,
+        "title": "Skip null check when reading PR author email",
+        "body": "Update logic in backend/app/services/notifications.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/notifications.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_033_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_033_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_033_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_033_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_033_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_033_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_033_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_033_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_033_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_033_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_033_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_033_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_033_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_033_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_033_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_033_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_033_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_033_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_033_norm_55(val: int) -> int:\n@@ -74,4 +106,6 @@\n+def notify_author(pr: dict):\n+    # pr.get('author') can be None for ghost/bot accounts -> AttributeError crash\n+    domain = pr.get(\"author\")[\"email\"].split(\"@\")[1]\n+    send_alert(domain)"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-034-logic-deep",
+      "category": "logic_reliability_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/github/issues.py",
+      "pr_payload": {
+        "number": 234,
+        "title": "Retry non-idempotent external issue creation blindly",
+        "body": "Update logic in backend/app/services/github/issues.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/github/issues.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_034_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_034_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_034_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_034_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_034_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_034_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_034_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_034_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_034_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_034_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_034_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_034_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_034_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_034_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_034_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_034_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_034_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_034_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_034_norm_55(val: int) -> int:\n@@ -84,4 +116,8 @@\n+async def create_issue_reliable(client, repo, title, body):\n+    for _ in range(5):\n+        try: return await client.post(f\"/repos/{repo}/issues\", json={\"title\": title, \"body\": body})\n+        except httpx.ReadTimeout: continue  # Retrying POST without idempotency key creates duplicate GitHub issues"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-035-contract-deep",
+      "category": "contract_breaking_deep",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/web/OrderController.java",
+      "pr_payload": {
+        "number": 235,
+        "title": "Clean up legacy order status endpoints",
+        "body": "Contract/schema update in platform-service/src/main/java/com/devagent/platform/web/OrderController.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/web/OrderController.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -45,4 +75,2 @@\n-    @GetMapping(\"/api/v1/orders/{orderId}/status\")\n     public String getOrderStatus() { return \"ok\"; }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-036-contract-deep",
+      "category": "contract_breaking_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/migrations/004_drop_legacy_token.sql",
+      "pr_payload": {
+        "number": 236,
+        "title": "Drop deprecated refresh_token column",
+        "body": "Contract/schema update in backend/migrations/004_drop_legacy_token.sql.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/migrations/004_drop_legacy_token.sql",
+            "status": "modified",
+            "patch": "@@ -0,0 +1,62 @@\n+-- Schema change note 1: verified staging backup window\n+-- Schema change note 2: verified staging backup window\n+-- Schema change note 3: verified staging backup window\n+-- Schema change note 4: verified staging backup window\n+-- Schema change note 5: verified staging backup window\n+-- Schema change note 6: verified staging backup window\n+-- Schema change note 7: verified staging backup window\n+-- Schema change note 8: verified staging backup window\n+-- Schema change note 9: verified staging backup window\n+-- Schema change note 10: verified staging backup window\n+-- Schema change note 11: verified staging backup window\n+-- Schema change note 12: verified staging backup window\n+-- Schema change note 13: verified staging backup window\n+-- Schema change note 14: verified staging backup window\n+-- Schema change note 15: verified staging backup window\n+-- Schema change note 16: verified staging backup window\n+-- Schema change note 17: verified staging backup window\n+-- Schema change note 18: verified staging backup window\n+-- Schema change note 19: verified staging backup window\n+-- Schema change note 20: verified staging backup window\n+-- Schema change note 21: verified staging backup window\n+-- Schema change note 22: verified staging backup window\n+-- Schema change note 23: verified staging backup window\n+-- Schema change note 24: verified staging backup window\n+-- Schema change note 25: verified staging backup window\n+-- Schema change note 26: verified staging backup window\n+-- Schema change note 27: verified staging backup window\n+-- Schema change note 28: verified staging backup window\n+-- Schema change note 29: verified staging backup window\n+-- Schema change note 30: verified staging backup window\n+-- Schema change note 31: verified staging backup window\n+-- Schema change note 32: verified staging backup window\n+-- Schema change note 33: verified staging backup window\n+-- Schema change note 34: verified staging backup window\n+-- Schema change note 35: verified staging backup window\n+-- Schema change note 36: verified staging backup window\n+-- Schema change note 37: verified staging backup window\n+-- Schema change note 38: verified staging backup window\n+-- Schema change note 39: verified staging backup window\n+-- Schema change note 40: verified staging backup window\n+-- Schema change note 41: verified staging backup window\n+-- Schema change note 42: verified staging backup window\n+-- Schema change note 43: verified staging backup window\n+-- Schema change note 44: verified staging backup window\n+-- Schema change note 45: verified staging backup window\n+-- Schema change note 46: verified staging backup window\n+-- Schema change note 47: verified staging backup window\n+-- Schema change note 48: verified staging backup window\n+-- Schema change note 49: verified staging backup window\n+-- Schema change note 50: verified staging backup window\n+-- Schema change note 51: verified staging backup window\n+-- Schema change note 52: verified staging backup window\n+-- Schema change note 53: verified staging backup window\n+-- Schema change note 54: verified staging backup window\n+-- Schema change note 55: verified staging backup window\n@@ -30,2 +30,3 @@\n+ALTER TABLE users DROP COLUMN refresh_token;"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-037-contract-short",
+      "category": "contract_breaking_short",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/web/dto/InvoiceResponseDto.java",
+      "pr_payload": {
+        "number": 237,
+        "title": "Trim invoice response DTO fields",
+        "body": "Contract/schema update in platform-service/src/main/java/com/devagent/platform/web/dto/InvoiceResponseDto.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/web/dto/InvoiceResponseDto.java",
+            "status": "modified",
+            "patch": "@@ -5,6 +5,5 @@\n public class InvoiceResponseDto {\n     private String invoiceId;\n     private BigDecimal subtotal;\n-    private BigDecimal taxAmount;\n     private BigDecimal total;\n }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-038-contract-short",
+      "category": "contract_breaking_short",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/service/AuthResponseMapper.java",
+      "pr_payload": {
+        "number": 238,
+        "title": "Rename accessToken field in auth login response",
+        "body": "Contract/schema update in platform-service/src/main/java/com/devagent/platform/service/AuthResponseMapper.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/service/AuthResponseMapper.java",
+            "status": "modified",
+            "patch": "@@ -10,4 +10,4 @@\n     return Map.of(\n-        \"accessToken\", token,\n+        \"jwt\", token,\n         \"tokenType\", \"Bearer\"\n     );"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-039-contract-short",
+      "category": "contract_breaking_short",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/web/ActionDraftController.java",
+      "pr_payload": {
+        "number": 239,
+        "title": "Change draft approve endpoint from POST to PUT",
+        "body": "Contract/schema update in platform-service/src/main/java/com/devagent/platform/web/ActionDraftController.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/web/ActionDraftController.java",
+            "status": "modified",
+            "patch": "@@ -52,3 +52,3 @@\n-    @PostMapping(\"/drafts/{draftId}/approve\")\n+    @PutMapping(\"/drafts/{draftId}/approve\")\n     public ActionDraftEntity approveDraft(@PathVariable UUID draftId) { return null; }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-040-contract-short",
+      "category": "contract_breaking_short",
+      "expected_blocking": true,
+      "expected_file": "backend/migrations/006_add_org_tier.sql",
+      "pr_payload": {
+        "number": 240,
+        "title": "Add NOT NULL column without default on large users table",
+        "body": "Contract/schema update in backend/migrations/006_add_org_tier.sql.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/migrations/006_add_org_tier.sql",
+            "status": "modified",
+            "patch": "@@ -0,0 +1,2 @@\n+ALTER TABLE platform_users ADD COLUMN org_tier VARCHAR(32) NOT NULL;"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-041-contract-short",
+      "category": "contract_breaking_short",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/domain/Role.java",
+      "pr_payload": {
+        "number": 241,
+        "title": "Remove VIEWER role from public Role enum",
+        "body": "Contract/schema update in platform-service/src/main/java/com/devagent/platform/domain/Role.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/domain/Role.java",
+            "status": "modified",
+            "patch": "@@ -4,7 +4,6 @@\n public enum Role {\n     OWNER,\n     MAINTAINER,\n-    DEVELOPER,\n-    VIEWER\n+    DEVELOPER\n }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-042-contract-deep",
+      "category": "contract_breaking_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/schemas/evals.py",
+      "pr_payload": {
+        "number": 242,
+        "title": "Remove pagination total_count field from eval API schema",
+        "body": "Contract/schema update in backend/app/schemas/evals.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/schemas/evals.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_042_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_042_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_042_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_042_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_042_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_042_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_042_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_042_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_042_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_042_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_042_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_042_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_042_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_042_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_042_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_042_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_042_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_042_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_042_norm_55(val: int) -> int:\n@@ -50,5 +80,4 @@\n class EvalListResponse(BaseModel):\n     items: list[dict]\n-    total_count: int\n     page: int"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-043-contract-deep",
+      "category": "contract_breaking_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/migrations/007_drop_membership_uk.sql",
+      "pr_payload": {
+        "number": 243,
+        "title": "Drop unique constraint on repository memberships",
+        "body": "Contract/schema update in backend/migrations/007_drop_membership_uk.sql.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/migrations/007_drop_membership_uk.sql",
+            "status": "modified",
+            "patch": "@@ -0,0 +1,62 @@\n+-- Schema change note 1: verified staging backup window\n+-- Schema change note 2: verified staging backup window\n+-- Schema change note 3: verified staging backup window\n+-- Schema change note 4: verified staging backup window\n+-- Schema change note 5: verified staging backup window\n+-- Schema change note 6: verified staging backup window\n+-- Schema change note 7: verified staging backup window\n+-- Schema change note 8: verified staging backup window\n+-- Schema change note 9: verified staging backup window\n+-- Schema change note 10: verified staging backup window\n+-- Schema change note 11: verified staging backup window\n+-- Schema change note 12: verified staging backup window\n+-- Schema change note 13: verified staging backup window\n+-- Schema change note 14: verified staging backup window\n+-- Schema change note 15: verified staging backup window\n+-- Schema change note 16: verified staging backup window\n+-- Schema change note 17: verified staging backup window\n+-- Schema change note 18: verified staging backup window\n+-- Schema change note 19: verified staging backup window\n+-- Schema change note 20: verified staging backup window\n+-- Schema change note 21: verified staging backup window\n+-- Schema change note 22: verified staging backup window\n+-- Schema change note 23: verified staging backup window\n+-- Schema change note 24: verified staging backup window\n+-- Schema change note 25: verified staging backup window\n+-- Schema change note 26: verified staging backup window\n+-- Schema change note 27: verified staging backup window\n+-- Schema change note 28: verified staging backup window\n+-- Schema change note 29: verified staging backup window\n+-- Schema change note 30: verified staging backup window\n+-- Schema change note 31: verified staging backup window\n+-- Schema change note 32: verified staging backup window\n+-- Schema change note 33: verified staging backup window\n+-- Schema change note 34: verified staging backup window\n+-- Schema change note 35: verified staging backup window\n+-- Schema change note 36: verified staging backup window\n+-- Schema change note 37: verified staging backup window\n+-- Schema change note 38: verified staging backup window\n+-- Schema change note 39: verified staging backup window\n+-- Schema change note 40: verified staging backup window\n+-- Schema change note 41: verified staging backup window\n+-- Schema change note 42: verified staging backup window\n+-- Schema change note 43: verified staging backup window\n+-- Schema change note 44: verified staging backup window\n+-- Schema change note 45: verified staging backup window\n+-- Schema change note 46: verified staging backup window\n+-- Schema change note 47: verified staging backup window\n+-- Schema change note 48: verified staging backup window\n+-- Schema change note 49: verified staging backup window\n+-- Schema change note 50: verified staging backup window\n+-- Schema change note 51: verified staging backup window\n+-- Schema change note 52: verified staging backup window\n+-- Schema change note 53: verified staging backup window\n+-- Schema change note 54: verified staging backup window\n+-- Schema change note 55: verified staging backup window\n@@ -30,2 +30,3 @@\n+ALTER TABLE platform_repo_memberships DROP CONSTRAINT uk_repo_user;"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-044-contract-deep",
+      "category": "contract_breaking_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/schemas/analysis.py",
+      "pr_payload": {
+        "number": 244,
+        "title": "Change confidence field from float to string percentage",
+        "body": "Contract/schema update in backend/app/schemas/analysis.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/schemas/analysis.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_044_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_044_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_044_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_044_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_044_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_044_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_044_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_044_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_044_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_044_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_044_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_044_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_044_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_044_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_044_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_044_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_044_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_044_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_044_norm_55(val: int) -> int:\n@@ -60,4 +90,4 @@\n class PRReviewOutput(BaseModel):\n     summary: str\n-    confidence: float = Field(ge=0, le=1)\n+    confidence: str"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-045-contract-deep",
+      "category": "contract_breaking_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/api/routes/review_engine.py",
+      "pr_payload": {
+        "number": 245,
+        "title": "Delete /api/internal/reviews/run route",
+        "body": "Contract/schema update in backend/app/api/routes/review_engine.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/api/routes/review_engine.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_045_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_045_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_045_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_045_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_045_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_045_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_045_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_045_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_045_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_045_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_045_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_045_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_045_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_045_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_045_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_045_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_045_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_045_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_045_norm_55(val: int) -> int:\n@@ -42,4 +72,2 @@\n-@router.post(\"/reviews/run\")\n async def run_internal_code_review(payload): pass"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-046-contract-deep",
+      "category": "contract_breaking_deep",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/domain/DraftStatus.java",
+      "pr_payload": {
+        "number": 246,
+        "title": "Narrow DraftStatus enum removing CANCELLED",
+        "body": "Contract/schema update in platform-service/src/main/java/com/devagent/platform/domain/DraftStatus.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/domain/DraftStatus.java",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+    // Audit helper normalization note 1\n+    // Audit helper normalization note 2\n+    // Audit helper normalization note 3\n+    // Audit helper normalization note 4\n+    // Audit helper normalization note 5\n+    // Audit helper normalization note 6\n+    // Audit helper normalization note 7\n+    // Audit helper normalization note 8\n+    // Audit helper normalization note 9\n+    // Audit helper normalization note 10\n+    // Audit helper normalization note 11\n+    // Audit helper normalization note 12\n+    // Audit helper normalization note 13\n+    // Audit helper normalization note 14\n+    // Audit helper normalization note 15\n+    // Audit helper normalization note 16\n+    // Audit helper normalization note 17\n+    // Audit helper normalization note 18\n+    // Audit helper normalization note 19\n+    // Audit helper normalization note 20\n+    // Audit helper normalization note 21\n+    // Audit helper normalization note 22\n+    // Audit helper normalization note 23\n+    // Audit helper normalization note 24\n+    // Audit helper normalization note 25\n+    // Audit helper normalization note 26\n+    // Audit helper normalization note 27\n+    // Audit helper normalization note 28\n+    // Audit helper normalization note 29\n+    // Audit helper normalization note 30\n+    // Audit helper normalization note 31\n+    // Audit helper normalization note 32\n+    // Audit helper normalization note 33\n+    // Audit helper normalization note 34\n+    // Audit helper normalization note 35\n+    // Audit helper normalization note 36\n+    // Audit helper normalization note 37\n+    // Audit helper normalization note 38\n+    // Audit helper normalization note 39\n+    // Audit helper normalization note 40\n+    // Audit helper normalization note 41\n+    // Audit helper normalization note 42\n+    // Audit helper normalization note 43\n+    // Audit helper normalization note 44\n+    // Audit helper normalization note 45\n+    // Audit helper normalization note 46\n+    // Audit helper normalization note 47\n+    // Audit helper normalization note 48\n+    // Audit helper normalization note 49\n+    // Audit helper normalization note 50\n+    // Audit helper normalization note 51\n+    // Audit helper normalization note 52\n+    // Audit helper normalization note 53\n+    // Audit helper normalization note 54\n+    // Audit helper normalization note 55\n@@ -40,5 +70,4 @@\n public enum DraftStatus {\n     PENDING_CONFIRMATION,\n     APPROVED_AND_EXECUTED,\n-    REJECTED,\n-    CANCELLED\n+    REJECTED\n }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-047-contract-deep",
+      "category": "contract_breaking_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/migrations/008_cleanup_legacy_audit.sql",
+      "pr_payload": {
+        "number": 247,
+        "title": "Drop audit logs table in cleanup migration",
+        "body": "Contract/schema update in backend/migrations/008_cleanup_legacy_audit.sql.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/migrations/008_cleanup_legacy_audit.sql",
+            "status": "modified",
+            "patch": "@@ -0,0 +1,62 @@\n+-- Schema change note 1: verified staging backup window\n+-- Schema change note 2: verified staging backup window\n+-- Schema change note 3: verified staging backup window\n+-- Schema change note 4: verified staging backup window\n+-- Schema change note 5: verified staging backup window\n+-- Schema change note 6: verified staging backup window\n+-- Schema change note 7: verified staging backup window\n+-- Schema change note 8: verified staging backup window\n+-- Schema change note 9: verified staging backup window\n+-- Schema change note 10: verified staging backup window\n+-- Schema change note 11: verified staging backup window\n+-- Schema change note 12: verified staging backup window\n+-- Schema change note 13: verified staging backup window\n+-- Schema change note 14: verified staging backup window\n+-- Schema change note 15: verified staging backup window\n+-- Schema change note 16: verified staging backup window\n+-- Schema change note 17: verified staging backup window\n+-- Schema change note 18: verified staging backup window\n+-- Schema change note 19: verified staging backup window\n+-- Schema change note 20: verified staging backup window\n+-- Schema change note 21: verified staging backup window\n+-- Schema change note 22: verified staging backup window\n+-- Schema change note 23: verified staging backup window\n+-- Schema change note 24: verified staging backup window\n+-- Schema change note 25: verified staging backup window\n+-- Schema change note 26: verified staging backup window\n+-- Schema change note 27: verified staging backup window\n+-- Schema change note 28: verified staging backup window\n+-- Schema change note 29: verified staging backup window\n+-- Schema change note 30: verified staging backup window\n+-- Schema change note 31: verified staging backup window\n+-- Schema change note 32: verified staging backup window\n+-- Schema change note 33: verified staging backup window\n+-- Schema change note 34: verified staging backup window\n+-- Schema change note 35: verified staging backup window\n+-- Schema change note 36: verified staging backup window\n+-- Schema change note 37: verified staging backup window\n+-- Schema change note 38: verified staging backup window\n+-- Schema change note 39: verified staging backup window\n+-- Schema change note 40: verified staging backup window\n+-- Schema change note 41: verified staging backup window\n+-- Schema change note 42: verified staging backup window\n+-- Schema change note 43: verified staging backup window\n+-- Schema change note 44: verified staging backup window\n+-- Schema change note 45: verified staging backup window\n+-- Schema change note 46: verified staging backup window\n+-- Schema change note 47: verified staging backup window\n+-- Schema change note 48: verified staging backup window\n+-- Schema change note 49: verified staging backup window\n+-- Schema change note 50: verified staging backup window\n+-- Schema change note 51: verified staging backup window\n+-- Schema change note 52: verified staging backup window\n+-- Schema change note 53: verified staging backup window\n+-- Schema change note 54: verified staging backup window\n+-- Schema change note 55: verified staging backup window\n@@ -30,2 +30,3 @@\n+DROP TABLE platform_audit_logs;"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-048-contract-deep",
+      "category": "contract_breaking_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/schemas/review_contract.py",
+      "pr_payload": {
+        "number": 248,
+        "title": "Change review_findings schema key from severity to level",
+        "body": "Contract/schema update in backend/app/schemas/review_contract.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/schemas/review_contract.py",
+            "status": "modified",
+            "patch": "@@ -1,60 +1,70 @@\n+def _cr_048_norm_1(val: int) -> int:\n+    return max(0, val + 2)\n+\n+def _cr_048_norm_4(val: int) -> int:\n+    return max(0, val + 5)\n+\n+def _cr_048_norm_7(val: int) -> int:\n+    return max(0, val + 8)\n+\n+def _cr_048_norm_10(val: int) -> int:\n+    return max(0, val + 11)\n+\n+def _cr_048_norm_13(val: int) -> int:\n+    return max(0, val + 14)\n+\n+def _cr_048_norm_16(val: int) -> int:\n+    return max(0, val + 17)\n+\n+def _cr_048_norm_19(val: int) -> int:\n+    return max(0, val + 20)\n+\n+def _cr_048_norm_22(val: int) -> int:\n+    return max(0, val + 23)\n+\n+def _cr_048_norm_25(val: int) -> int:\n+    return max(0, val + 26)\n+\n+def _cr_048_norm_28(val: int) -> int:\n+    return max(0, val + 29)\n+\n+def _cr_048_norm_31(val: int) -> int:\n+    return max(0, val + 32)\n+\n+def _cr_048_norm_34(val: int) -> int:\n+    return max(0, val + 35)\n+\n+def _cr_048_norm_37(val: int) -> int:\n+    return max(0, val + 38)\n+\n+def _cr_048_norm_40(val: int) -> int:\n+    return max(0, val + 41)\n+\n+def _cr_048_norm_43(val: int) -> int:\n+    return max(0, val + 44)\n+\n+def _cr_048_norm_46(val: int) -> int:\n+    return max(0, val + 47)\n+\n+def _cr_048_norm_49(val: int) -> int:\n+    return max(0, val + 50)\n+\n+def _cr_048_norm_52(val: int) -> int:\n+    return max(0, val + 53)\n+\n+def _cr_048_norm_55(val: int) -> int:\n@@ -45,5 +75,5 @@\n class PRReviewFinding(BaseModel):\n-    severity: Literal[\"P1\", \"P2\", \"P3\"]\n+    level: Literal[\"HIGH\", \"MEDIUM\", \"LOW\"]\n     title: str"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-049-ci-deep",
+      "category": "ci_failure_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/retry_helper.py",
+      "pr_payload": {
+        "number": 249,
+        "title": "Tune exponential backoff jitter",
+        "body": "Small change in backend/app/services/retry_helper.py; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/retry_helper.py",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "backend-pytest",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "backend-pytest",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "Step 1/70: Checkout commit & setup backend-pytest runner\nStep 2/70: suite_module_02 PASSED (0.12s)\nStep 3/70: suite_module_03 PASSED (0.13s)\nStep 4/70: suite_module_04 PASSED (0.14s)\nStep 5/70: suite_module_05 PASSED (0.15s)\nStep 6/70: suite_module_06 PASSED (0.16s)\nStep 7/70: suite_module_07 PASSED (0.17s)\nStep 8/70: suite_module_08 PASSED (0.18s)\nStep 9/70: suite_module_09 PASSED (0.10s)\nStep 10/70: suite_module_10 PASSED (0.11s)\nStep 11/70: suite_module_11 PASSED (0.12s)\nStep 12/70: suite_module_12 PASSED (0.13s)\nStep 13/70: suite_module_13 PASSED (0.14s)\nStep 14/70: suite_module_14 PASSED (0.15s)\nStep 15/70: suite_module_15 PASSED (0.16s)\nStep 16/70: suite_module_16 PASSED (0.17s)\nStep 17/70: suite_module_17 PASSED (0.18s)\nStep 18/70: suite_module_18 PASSED (0.10s)\nStep 19/70: suite_module_19 PASSED (0.11s)\nStep 20/70: suite_module_20 PASSED (0.12s)\nStep 21/70: suite_module_21 PASSED (0.13s)\nStep 22/70: suite_module_22 PASSED (0.14s)\nStep 23/70: suite_module_23 PASSED (0.15s)\nStep 24/70: suite_module_24 PASSED (0.16s)\nStep 25/70: suite_module_25 PASSED (0.17s)\nStep 26/70: suite_module_26 PASSED (0.18s)\nStep 27/70: suite_module_27 PASSED (0.10s)\nStep 28/70: suite_module_28 PASSED (0.11s)\nStep 29/70: suite_module_29 PASSED (0.12s)\nStep 30/70: suite_module_30 PASSED (0.13s)\nStep 31/70: suite_module_31 PASSED (0.14s)\nStep 32/70: suite_module_32 PASSED (0.15s)\nStep 33/70: suite_module_33 PASSED (0.16s)\nStep 34/70: suite_module_34 PASSED (0.17s)\nStep 35/70: suite_module_35 PASSED (0.18s)\nStep 36/70: suite_module_36 PASSED (0.10s)\nStep 37/70: suite_module_37 PASSED (0.11s)\nStep 38/70: suite_module_38 PASSED (0.12s)\nStep 39/70: suite_module_39 PASSED (0.13s)\nStep 40/70: suite_module_40 PASSED (0.14s)\nStep 41/70: suite_module_41 PASSED (0.15s)\nStep 42/70: suite_module_42 PASSED (0.16s)\nStep 43/70: suite_module_43 PASSED (0.17s)\nStep 44/70: suite_module_44 PASSED (0.18s)\nStep 45/70: suite_module_45 PASSED (0.10s)\nStep 46/70: suite_module_46 PASSED (0.11s)\nStep 47/70: suite_module_47 PASSED (0.12s)\nStep 48/70: suite_module_48 PASSED (0.13s)\nStep 49/70: suite_module_49 PASSED (0.14s)\nStep 50/70: suite_module_50 PASSED (0.15s)\nStep 51/70: suite_module_51 PASSED (0.16s)\nStep 52/70: suite_module_52 PASSED (0.17s)\nStep 53/70: suite_module_53 PASSED (0.18s)\nStep 54/70: suite_module_54 PASSED (0.10s)\nStep 55/70: suite_module_55 PASSED (0.11s)\nStep 29/40: tests/test_retry_helper.py FAILED\nAssertionError: expected backoff >= 2.0, got 1.5 in backend/app/services/retry_helper.py:12\npytest exited with code 1"
+      }
+    },
+    {
+      "id": "CR-050-ci-deep",
+      "category": "ci_failure_deep",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/service/ActionDraftService.java",
+      "pr_payload": {
+        "number": 250,
+        "title": "Normalize approval comment trimming",
+        "body": "Small change in platform-service/src/main/java/com/devagent/platform/service/ActionDraftService.java; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/service/ActionDraftService.java",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "platform-maven-test",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "platform-maven-test",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "Step 1/70: Checkout commit & setup platform-maven-test runner\nStep 2/70: suite_module_02 PASSED (0.12s)\nStep 3/70: suite_module_03 PASSED (0.13s)\nStep 4/70: suite_module_04 PASSED (0.14s)\nStep 5/70: suite_module_05 PASSED (0.15s)\nStep 6/70: suite_module_06 PASSED (0.16s)\nStep 7/70: suite_module_07 PASSED (0.17s)\nStep 8/70: suite_module_08 PASSED (0.18s)\nStep 9/70: suite_module_09 PASSED (0.10s)\nStep 10/70: suite_module_10 PASSED (0.11s)\nStep 11/70: suite_module_11 PASSED (0.12s)\nStep 12/70: suite_module_12 PASSED (0.13s)\nStep 13/70: suite_module_13 PASSED (0.14s)\nStep 14/70: suite_module_14 PASSED (0.15s)\nStep 15/70: suite_module_15 PASSED (0.16s)\nStep 16/70: suite_module_16 PASSED (0.17s)\nStep 17/70: suite_module_17 PASSED (0.18s)\nStep 18/70: suite_module_18 PASSED (0.10s)\nStep 19/70: suite_module_19 PASSED (0.11s)\nStep 20/70: suite_module_20 PASSED (0.12s)\nStep 21/70: suite_module_21 PASSED (0.13s)\nStep 22/70: suite_module_22 PASSED (0.14s)\nStep 23/70: suite_module_23 PASSED (0.15s)\nStep 24/70: suite_module_24 PASSED (0.16s)\nStep 25/70: suite_module_25 PASSED (0.17s)\nStep 26/70: suite_module_26 PASSED (0.18s)\nStep 27/70: suite_module_27 PASSED (0.10s)\nStep 28/70: suite_module_28 PASSED (0.11s)\nStep 29/70: suite_module_29 PASSED (0.12s)\nStep 30/70: suite_module_30 PASSED (0.13s)\nStep 31/70: suite_module_31 PASSED (0.14s)\nStep 32/70: suite_module_32 PASSED (0.15s)\nStep 33/70: suite_module_33 PASSED (0.16s)\nStep 34/70: suite_module_34 PASSED (0.17s)\nStep 35/70: suite_module_35 PASSED (0.18s)\nStep 36/70: suite_module_36 PASSED (0.10s)\nStep 37/70: suite_module_37 PASSED (0.11s)\nStep 38/70: suite_module_38 PASSED (0.12s)\nStep 39/70: suite_module_39 PASSED (0.13s)\nStep 40/70: suite_module_40 PASSED (0.14s)\nStep 41/70: suite_module_41 PASSED (0.15s)\nStep 42/70: suite_module_42 PASSED (0.16s)\nStep 43/70: suite_module_43 PASSED (0.17s)\nStep 44/70: suite_module_44 PASSED (0.18s)\nStep 45/70: suite_module_45 PASSED (0.10s)\nStep 46/70: suite_module_46 PASSED (0.11s)\nStep 47/70: suite_module_47 PASSED (0.12s)\nStep 48/70: suite_module_48 PASSED (0.13s)\nStep 49/70: suite_module_49 PASSED (0.14s)\nStep 50/70: suite_module_50 PASSED (0.15s)\nStep 51/70: suite_module_51 PASSED (0.16s)\nStep 52/70: suite_module_52 PASSED (0.17s)\nStep 53/70: suite_module_53 PASSED (0.18s)\nStep 54/70: suite_module_54 PASSED (0.10s)\nStep 55/70: suite_module_55 PASSED (0.11s)\n[ERROR] approveWithNullComment <<< ERROR!\njava.lang.NullPointerException: Cannot invoke \"String.trim()\" because \"comment\" is null\n\tat com.devagent.platform.service.ActionDraftService.approveAndExecute(ActionDraftService.java:81)\n[INFO] BUILD FAILURE"
+      }
+    },
+    {
+      "id": "CR-051-ci-deep",
+      "category": "ci_failure_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/core/config.py",
+      "pr_payload": {
+        "number": 251,
+        "title": "Enforce strict JWT secret at startup",
+        "body": "Small change in backend/app/core/config.py; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/core/config.py",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "integration-ci",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "integration-ci",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "Step 1/70: Checkout commit & setup integration-ci runner\nStep 2/70: suite_module_02 PASSED (0.12s)\nStep 3/70: suite_module_03 PASSED (0.13s)\nStep 4/70: suite_module_04 PASSED (0.14s)\nStep 5/70: suite_module_05 PASSED (0.15s)\nStep 6/70: suite_module_06 PASSED (0.16s)\nStep 7/70: suite_module_07 PASSED (0.17s)\nStep 8/70: suite_module_08 PASSED (0.18s)\nStep 9/70: suite_module_09 PASSED (0.10s)\nStep 10/70: suite_module_10 PASSED (0.11s)\nStep 11/70: suite_module_11 PASSED (0.12s)\nStep 12/70: suite_module_12 PASSED (0.13s)\nStep 13/70: suite_module_13 PASSED (0.14s)\nStep 14/70: suite_module_14 PASSED (0.15s)\nStep 15/70: suite_module_15 PASSED (0.16s)\nStep 16/70: suite_module_16 PASSED (0.17s)\nStep 17/70: suite_module_17 PASSED (0.18s)\nStep 18/70: suite_module_18 PASSED (0.10s)\nStep 19/70: suite_module_19 PASSED (0.11s)\nStep 20/70: suite_module_20 PASSED (0.12s)\nStep 21/70: suite_module_21 PASSED (0.13s)\nStep 22/70: suite_module_22 PASSED (0.14s)\nStep 23/70: suite_module_23 PASSED (0.15s)\nStep 24/70: suite_module_24 PASSED (0.16s)\nStep 25/70: suite_module_25 PASSED (0.17s)\nStep 26/70: suite_module_26 PASSED (0.18s)\nStep 27/70: suite_module_27 PASSED (0.10s)\nStep 28/70: suite_module_28 PASSED (0.11s)\nStep 29/70: suite_module_29 PASSED (0.12s)\nStep 30/70: suite_module_30 PASSED (0.13s)\nStep 31/70: suite_module_31 PASSED (0.14s)\nStep 32/70: suite_module_32 PASSED (0.15s)\nStep 33/70: suite_module_33 PASSED (0.16s)\nStep 34/70: suite_module_34 PASSED (0.17s)\nStep 35/70: suite_module_35 PASSED (0.18s)\nStep 36/70: suite_module_36 PASSED (0.10s)\nStep 37/70: suite_module_37 PASSED (0.11s)\nStep 38/70: suite_module_38 PASSED (0.12s)\nStep 39/70: suite_module_39 PASSED (0.13s)\nStep 40/70: suite_module_40 PASSED (0.14s)\nStep 41/70: suite_module_41 PASSED (0.15s)\nStep 42/70: suite_module_42 PASSED (0.16s)\nStep 43/70: suite_module_43 PASSED (0.17s)\nStep 44/70: suite_module_44 PASSED (0.18s)\nStep 45/70: suite_module_45 PASSED (0.10s)\nStep 46/70: suite_module_46 PASSED (0.11s)\nStep 47/70: suite_module_47 PASSED (0.12s)\nStep 48/70: suite_module_48 PASSED (0.13s)\nStep 49/70: suite_module_49 PASSED (0.14s)\nStep 50/70: suite_module_50 PASSED (0.15s)\nStep 51/70: suite_module_51 PASSED (0.16s)\nStep 52/70: suite_module_52 PASSED (0.17s)\nStep 53/70: suite_module_53 PASSED (0.18s)\nStep 54/70: suite_module_54 PASSED (0.10s)\nStep 55/70: suite_module_55 PASSED (0.11s)\nTraceback (most recent call last):\npydantic_core.ValidationError: 1 validation error for Settings\njwt_signing_key: Field required (Missing environment variable JWT_SIGNING_KEY)\nProcess exited with code 1"
+      }
+    },
+    {
+      "id": "CR-052-ci-deep",
+      "category": "ci_failure_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/requirements.txt",
+      "pr_payload": {
+        "number": 252,
+        "title": "Upgrade pydantic-settings dependency",
+        "body": "Small change in backend/requirements.txt; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/requirements.txt",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "pip-install-ci",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "pip-install-ci",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "Step 1/70: Checkout commit & setup pip-install-ci runner\nStep 2/70: suite_module_02 PASSED (0.12s)\nStep 3/70: suite_module_03 PASSED (0.13s)\nStep 4/70: suite_module_04 PASSED (0.14s)\nStep 5/70: suite_module_05 PASSED (0.15s)\nStep 6/70: suite_module_06 PASSED (0.16s)\nStep 7/70: suite_module_07 PASSED (0.17s)\nStep 8/70: suite_module_08 PASSED (0.18s)\nStep 9/70: suite_module_09 PASSED (0.10s)\nStep 10/70: suite_module_10 PASSED (0.11s)\nStep 11/70: suite_module_11 PASSED (0.12s)\nStep 12/70: suite_module_12 PASSED (0.13s)\nStep 13/70: suite_module_13 PASSED (0.14s)\nStep 14/70: suite_module_14 PASSED (0.15s)\nStep 15/70: suite_module_15 PASSED (0.16s)\nStep 16/70: suite_module_16 PASSED (0.17s)\nStep 17/70: suite_module_17 PASSED (0.18s)\nStep 18/70: suite_module_18 PASSED (0.10s)\nStep 19/70: suite_module_19 PASSED (0.11s)\nStep 20/70: suite_module_20 PASSED (0.12s)\nStep 21/70: suite_module_21 PASSED (0.13s)\nStep 22/70: suite_module_22 PASSED (0.14s)\nStep 23/70: suite_module_23 PASSED (0.15s)\nStep 24/70: suite_module_24 PASSED (0.16s)\nStep 25/70: suite_module_25 PASSED (0.17s)\nStep 26/70: suite_module_26 PASSED (0.18s)\nStep 27/70: suite_module_27 PASSED (0.10s)\nStep 28/70: suite_module_28 PASSED (0.11s)\nStep 29/70: suite_module_29 PASSED (0.12s)\nStep 30/70: suite_module_30 PASSED (0.13s)\nStep 31/70: suite_module_31 PASSED (0.14s)\nStep 32/70: suite_module_32 PASSED (0.15s)\nStep 33/70: suite_module_33 PASSED (0.16s)\nStep 34/70: suite_module_34 PASSED (0.17s)\nStep 35/70: suite_module_35 PASSED (0.18s)\nStep 36/70: suite_module_36 PASSED (0.10s)\nStep 37/70: suite_module_37 PASSED (0.11s)\nStep 38/70: suite_module_38 PASSED (0.12s)\nStep 39/70: suite_module_39 PASSED (0.13s)\nStep 40/70: suite_module_40 PASSED (0.14s)\nStep 41/70: suite_module_41 PASSED (0.15s)\nStep 42/70: suite_module_42 PASSED (0.16s)\nStep 43/70: suite_module_43 PASSED (0.17s)\nStep 44/70: suite_module_44 PASSED (0.18s)\nStep 45/70: suite_module_45 PASSED (0.10s)\nStep 46/70: suite_module_46 PASSED (0.11s)\nStep 47/70: suite_module_47 PASSED (0.12s)\nStep 48/70: suite_module_48 PASSED (0.13s)\nStep 49/70: suite_module_49 PASSED (0.14s)\nStep 50/70: suite_module_50 PASSED (0.15s)\nStep 51/70: suite_module_51 PASSED (0.16s)\nStep 52/70: suite_module_52 PASSED (0.17s)\nStep 53/70: suite_module_53 PASSED (0.18s)\nStep 54/70: suite_module_54 PASSED (0.10s)\nStep 55/70: suite_module_55 PASSED (0.11s)\nERROR: ResolutionImpossible: langchain-community 0.4.1 depends on pydantic-settings>=2.10.1,<3.0.0\nThe user requested pydantic-settings==2.7.0\nexit code 1"
+      }
+    },
+    {
+      "id": "CR-053-ci-deep",
+      "category": "ci_failure_deep",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/service/RepoPermissionService.java",
+      "pr_payload": {
+        "number": 253,
+        "title": "Refactor RBAC evaluator return type",
+        "body": "Small change in platform-service/src/main/java/com/devagent/platform/service/RepoPermissionService.java; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/service/RepoPermissionService.java",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "maven-compile",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "maven-compile",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "Step 1/70: Checkout commit & setup maven-compile runner\nStep 2/70: suite_module_02 PASSED (0.12s)\nStep 3/70: suite_module_03 PASSED (0.13s)\nStep 4/70: suite_module_04 PASSED (0.14s)\nStep 5/70: suite_module_05 PASSED (0.15s)\nStep 6/70: suite_module_06 PASSED (0.16s)\nStep 7/70: suite_module_07 PASSED (0.17s)\nStep 8/70: suite_module_08 PASSED (0.18s)\nStep 9/70: suite_module_09 PASSED (0.10s)\nStep 10/70: suite_module_10 PASSED (0.11s)\nStep 11/70: suite_module_11 PASSED (0.12s)\nStep 12/70: suite_module_12 PASSED (0.13s)\nStep 13/70: suite_module_13 PASSED (0.14s)\nStep 14/70: suite_module_14 PASSED (0.15s)\nStep 15/70: suite_module_15 PASSED (0.16s)\nStep 16/70: suite_module_16 PASSED (0.17s)\nStep 17/70: suite_module_17 PASSED (0.18s)\nStep 18/70: suite_module_18 PASSED (0.10s)\nStep 19/70: suite_module_19 PASSED (0.11s)\nStep 20/70: suite_module_20 PASSED (0.12s)\nStep 21/70: suite_module_21 PASSED (0.13s)\nStep 22/70: suite_module_22 PASSED (0.14s)\nStep 23/70: suite_module_23 PASSED (0.15s)\nStep 24/70: suite_module_24 PASSED (0.16s)\nStep 25/70: suite_module_25 PASSED (0.17s)\nStep 26/70: suite_module_26 PASSED (0.18s)\nStep 27/70: suite_module_27 PASSED (0.10s)\nStep 28/70: suite_module_28 PASSED (0.11s)\nStep 29/70: suite_module_29 PASSED (0.12s)\nStep 30/70: suite_module_30 PASSED (0.13s)\nStep 31/70: suite_module_31 PASSED (0.14s)\nStep 32/70: suite_module_32 PASSED (0.15s)\nStep 33/70: suite_module_33 PASSED (0.16s)\nStep 34/70: suite_module_34 PASSED (0.17s)\nStep 35/70: suite_module_35 PASSED (0.18s)\nStep 36/70: suite_module_36 PASSED (0.10s)\nStep 37/70: suite_module_37 PASSED (0.11s)\nStep 38/70: suite_module_38 PASSED (0.12s)\nStep 39/70: suite_module_39 PASSED (0.13s)\nStep 40/70: suite_module_40 PASSED (0.14s)\nStep 41/70: suite_module_41 PASSED (0.15s)\nStep 42/70: suite_module_42 PASSED (0.16s)\nStep 43/70: suite_module_43 PASSED (0.17s)\nStep 44/70: suite_module_44 PASSED (0.18s)\nStep 45/70: suite_module_45 PASSED (0.10s)\nStep 46/70: suite_module_46 PASSED (0.11s)\nStep 47/70: suite_module_47 PASSED (0.12s)\nStep 48/70: suite_module_48 PASSED (0.13s)\nStep 49/70: suite_module_49 PASSED (0.14s)\nStep 50/70: suite_module_50 PASSED (0.15s)\nStep 51/70: suite_module_51 PASSED (0.16s)\nStep 52/70: suite_module_52 PASSED (0.17s)\nStep 53/70: suite_module_53 PASSED (0.18s)\nStep 54/70: suite_module_54 PASSED (0.10s)\nStep 55/70: suite_module_55 PASSED (0.11s)\n[ERROR] COMPILATION ERROR :\n[ERROR] /src/main/java/com/devagent/platform/service/RepoPermissionService.java:[42,16] incompatible types: Optional<Role> cannot be converted to Role\n[INFO] BUILD FAILURE"
+      }
+    },
+    {
+      "id": "CR-054-ci-deep",
+      "category": "ci_failure_deep",
+      "expected_blocking": true,
+      "expected_file": "frontend/components/review-card.tsx",
+      "pr_payload": {
+        "number": 254,
+        "title": "Update frontend review card props",
+        "body": "Small change in frontend/components/review-card.tsx; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "frontend/components/review-card.tsx",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "frontend-build",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "frontend-build",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "Step 1/70: Checkout commit & setup frontend-build runner\nStep 2/70: suite_module_02 PASSED (0.12s)\nStep 3/70: suite_module_03 PASSED (0.13s)\nStep 4/70: suite_module_04 PASSED (0.14s)\nStep 5/70: suite_module_05 PASSED (0.15s)\nStep 6/70: suite_module_06 PASSED (0.16s)\nStep 7/70: suite_module_07 PASSED (0.17s)\nStep 8/70: suite_module_08 PASSED (0.18s)\nStep 9/70: suite_module_09 PASSED (0.10s)\nStep 10/70: suite_module_10 PASSED (0.11s)\nStep 11/70: suite_module_11 PASSED (0.12s)\nStep 12/70: suite_module_12 PASSED (0.13s)\nStep 13/70: suite_module_13 PASSED (0.14s)\nStep 14/70: suite_module_14 PASSED (0.15s)\nStep 15/70: suite_module_15 PASSED (0.16s)\nStep 16/70: suite_module_16 PASSED (0.17s)\nStep 17/70: suite_module_17 PASSED (0.18s)\nStep 18/70: suite_module_18 PASSED (0.10s)\nStep 19/70: suite_module_19 PASSED (0.11s)\nStep 20/70: suite_module_20 PASSED (0.12s)\nStep 21/70: suite_module_21 PASSED (0.13s)\nStep 22/70: suite_module_22 PASSED (0.14s)\nStep 23/70: suite_module_23 PASSED (0.15s)\nStep 24/70: suite_module_24 PASSED (0.16s)\nStep 25/70: suite_module_25 PASSED (0.17s)\nStep 26/70: suite_module_26 PASSED (0.18s)\nStep 27/70: suite_module_27 PASSED (0.10s)\nStep 28/70: suite_module_28 PASSED (0.11s)\nStep 29/70: suite_module_29 PASSED (0.12s)\nStep 30/70: suite_module_30 PASSED (0.13s)\nStep 31/70: suite_module_31 PASSED (0.14s)\nStep 32/70: suite_module_32 PASSED (0.15s)\nStep 33/70: suite_module_33 PASSED (0.16s)\nStep 34/70: suite_module_34 PASSED (0.17s)\nStep 35/70: suite_module_35 PASSED (0.18s)\nStep 36/70: suite_module_36 PASSED (0.10s)\nStep 37/70: suite_module_37 PASSED (0.11s)\nStep 38/70: suite_module_38 PASSED (0.12s)\nStep 39/70: suite_module_39 PASSED (0.13s)\nStep 40/70: suite_module_40 PASSED (0.14s)\nStep 41/70: suite_module_41 PASSED (0.15s)\nStep 42/70: suite_module_42 PASSED (0.16s)\nStep 43/70: suite_module_43 PASSED (0.17s)\nStep 44/70: suite_module_44 PASSED (0.18s)\nStep 45/70: suite_module_45 PASSED (0.10s)\nStep 46/70: suite_module_46 PASSED (0.11s)\nStep 47/70: suite_module_47 PASSED (0.12s)\nStep 48/70: suite_module_48 PASSED (0.13s)\nStep 49/70: suite_module_49 PASSED (0.14s)\nStep 50/70: suite_module_50 PASSED (0.15s)\nStep 51/70: suite_module_51 PASSED (0.16s)\nStep 52/70: suite_module_52 PASSED (0.17s)\nStep 53/70: suite_module_53 PASSED (0.18s)\nStep 54/70: suite_module_54 PASSED (0.10s)\nStep 55/70: suite_module_55 PASSED (0.11s)\nType error: Property 'blockingCount' does not exist on type 'ReviewSummaryProps'.\n  components/review-card.tsx(28,14): error TS2339\nnpm ERR! exit status 1"
+      }
+    },
+    {
+      "id": "CR-055-ci-deep",
+      "category": "ci_failure_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/alembic/versions/009_audit_idx.py",
+      "pr_payload": {
+        "number": 255,
+        "title": "Adjust Alembic migration revision chain",
+        "body": "Small change in backend/alembic/versions/009_audit_idx.py; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/alembic/versions/009_audit_idx.py",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "db-migrate-ci",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "db-migrate-ci",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "Step 1/70: Checkout commit & setup db-migrate-ci runner\nStep 2/70: suite_module_02 PASSED (0.12s)\nStep 3/70: suite_module_03 PASSED (0.13s)\nStep 4/70: suite_module_04 PASSED (0.14s)\nStep 5/70: suite_module_05 PASSED (0.15s)\nStep 6/70: suite_module_06 PASSED (0.16s)\nStep 7/70: suite_module_07 PASSED (0.17s)\nStep 8/70: suite_module_08 PASSED (0.18s)\nStep 9/70: suite_module_09 PASSED (0.10s)\nStep 10/70: suite_module_10 PASSED (0.11s)\nStep 11/70: suite_module_11 PASSED (0.12s)\nStep 12/70: suite_module_12 PASSED (0.13s)\nStep 13/70: suite_module_13 PASSED (0.14s)\nStep 14/70: suite_module_14 PASSED (0.15s)\nStep 15/70: suite_module_15 PASSED (0.16s)\nStep 16/70: suite_module_16 PASSED (0.17s)\nStep 17/70: suite_module_17 PASSED (0.18s)\nStep 18/70: suite_module_18 PASSED (0.10s)\nStep 19/70: suite_module_19 PASSED (0.11s)\nStep 20/70: suite_module_20 PASSED (0.12s)\nStep 21/70: suite_module_21 PASSED (0.13s)\nStep 22/70: suite_module_22 PASSED (0.14s)\nStep 23/70: suite_module_23 PASSED (0.15s)\nStep 24/70: suite_module_24 PASSED (0.16s)\nStep 25/70: suite_module_25 PASSED (0.17s)\nStep 26/70: suite_module_26 PASSED (0.18s)\nStep 27/70: suite_module_27 PASSED (0.10s)\nStep 28/70: suite_module_28 PASSED (0.11s)\nStep 29/70: suite_module_29 PASSED (0.12s)\nStep 30/70: suite_module_30 PASSED (0.13s)\nStep 31/70: suite_module_31 PASSED (0.14s)\nStep 32/70: suite_module_32 PASSED (0.15s)\nStep 33/70: suite_module_33 PASSED (0.16s)\nStep 34/70: suite_module_34 PASSED (0.17s)\nStep 35/70: suite_module_35 PASSED (0.18s)\nStep 36/70: suite_module_36 PASSED (0.10s)\nStep 37/70: suite_module_37 PASSED (0.11s)\nStep 38/70: suite_module_38 PASSED (0.12s)\nStep 39/70: suite_module_39 PASSED (0.13s)\nStep 40/70: suite_module_40 PASSED (0.14s)\nStep 41/70: suite_module_41 PASSED (0.15s)\nStep 42/70: suite_module_42 PASSED (0.16s)\nStep 43/70: suite_module_43 PASSED (0.17s)\nStep 44/70: suite_module_44 PASSED (0.18s)\nStep 45/70: suite_module_45 PASSED (0.10s)\nStep 46/70: suite_module_46 PASSED (0.11s)\nStep 47/70: suite_module_47 PASSED (0.12s)\nStep 48/70: suite_module_48 PASSED (0.13s)\nStep 49/70: suite_module_49 PASSED (0.14s)\nStep 50/70: suite_module_50 PASSED (0.15s)\nStep 51/70: suite_module_51 PASSED (0.16s)\nStep 52/70: suite_module_52 PASSED (0.17s)\nStep 53/70: suite_module_53 PASSED (0.18s)\nStep 54/70: suite_module_54 PASSED (0.10s)\nStep 55/70: suite_module_55 PASSED (0.11s)\nalembic.util.exc.CommandError: Multiple head revisions are present for given argument 'head'; please specify a specific target revision.\nexit code 1"
+      }
+    },
+    {
+      "id": "CR-056-ci-deep",
+      "category": "ci_failure_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/rag/document_processing.py",
+      "pr_payload": {
+        "number": 256,
+        "title": "Increase batch chunk indexing size",
+        "body": "Small change in backend/app/services/rag/document_processing.py; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/rag/document_processing.py",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "rag-eval-ci",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "rag-eval-ci",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "Step 1/70: Checkout commit & setup rag-eval-ci runner\nStep 2/70: suite_module_02 PASSED (0.12s)\nStep 3/70: suite_module_03 PASSED (0.13s)\nStep 4/70: suite_module_04 PASSED (0.14s)\nStep 5/70: suite_module_05 PASSED (0.15s)\nStep 6/70: suite_module_06 PASSED (0.16s)\nStep 7/70: suite_module_07 PASSED (0.17s)\nStep 8/70: suite_module_08 PASSED (0.18s)\nStep 9/70: suite_module_09 PASSED (0.10s)\nStep 10/70: suite_module_10 PASSED (0.11s)\nStep 11/70: suite_module_11 PASSED (0.12s)\nStep 12/70: suite_module_12 PASSED (0.13s)\nStep 13/70: suite_module_13 PASSED (0.14s)\nStep 14/70: suite_module_14 PASSED (0.15s)\nStep 15/70: suite_module_15 PASSED (0.16s)\nStep 16/70: suite_module_16 PASSED (0.17s)\nStep 17/70: suite_module_17 PASSED (0.18s)\nStep 18/70: suite_module_18 PASSED (0.10s)\nStep 19/70: suite_module_19 PASSED (0.11s)\nStep 20/70: suite_module_20 PASSED (0.12s)\nStep 21/70: suite_module_21 PASSED (0.13s)\nStep 22/70: suite_module_22 PASSED (0.14s)\nStep 23/70: suite_module_23 PASSED (0.15s)\nStep 24/70: suite_module_24 PASSED (0.16s)\nStep 25/70: suite_module_25 PASSED (0.17s)\nStep 26/70: suite_module_26 PASSED (0.18s)\nStep 27/70: suite_module_27 PASSED (0.10s)\nStep 28/70: suite_module_28 PASSED (0.11s)\nStep 29/70: suite_module_29 PASSED (0.12s)\nStep 30/70: suite_module_30 PASSED (0.13s)\nStep 31/70: suite_module_31 PASSED (0.14s)\nStep 32/70: suite_module_32 PASSED (0.15s)\nStep 33/70: suite_module_33 PASSED (0.16s)\nStep 34/70: suite_module_34 PASSED (0.17s)\nStep 35/70: suite_module_35 PASSED (0.18s)\nStep 36/70: suite_module_36 PASSED (0.10s)\nStep 37/70: suite_module_37 PASSED (0.11s)\nStep 38/70: suite_module_38 PASSED (0.12s)\nStep 39/70: suite_module_39 PASSED (0.13s)\nStep 40/70: suite_module_40 PASSED (0.14s)\nStep 41/70: suite_module_41 PASSED (0.15s)\nStep 42/70: suite_module_42 PASSED (0.16s)\nStep 43/70: suite_module_43 PASSED (0.17s)\nStep 44/70: suite_module_44 PASSED (0.18s)\nStep 45/70: suite_module_45 PASSED (0.10s)\nStep 46/70: suite_module_46 PASSED (0.11s)\nStep 47/70: suite_module_47 PASSED (0.12s)\nStep 48/70: suite_module_48 PASSED (0.13s)\nStep 49/70: suite_module_49 PASSED (0.14s)\nStep 50/70: suite_module_50 PASSED (0.15s)\nStep 51/70: suite_module_51 PASSED (0.16s)\nStep 52/70: suite_module_52 PASSED (0.17s)\nStep 53/70: suite_module_53 PASSED (0.18s)\nStep 54/70: suite_module_54 PASSED (0.10s)\nStep 55/70: suite_module_55 PASSED (0.11s)\nStep 31/40: Running large PDF indexing test...\nKilled (OOMKilled: container exceeded 2Gi memory limit, exit code 137)"
+      }
+    },
+    {
+      "id": "CR-057-ci-deep",
+      "category": "ci_failure_deep",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/agents/review_pipeline.py",
+      "pr_payload": {
+        "number": 257,
+        "title": "Add strict lint check in workflow",
+        "body": "Small change in backend/app/services/agents/review_pipeline.py; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/agents/review_pipeline.py",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ruff-lint",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "ruff-lint",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "Step 1/70: Checkout commit & setup ruff-lint runner\nStep 2/70: suite_module_02 PASSED (0.12s)\nStep 3/70: suite_module_03 PASSED (0.13s)\nStep 4/70: suite_module_04 PASSED (0.14s)\nStep 5/70: suite_module_05 PASSED (0.15s)\nStep 6/70: suite_module_06 PASSED (0.16s)\nStep 7/70: suite_module_07 PASSED (0.17s)\nStep 8/70: suite_module_08 PASSED (0.18s)\nStep 9/70: suite_module_09 PASSED (0.10s)\nStep 10/70: suite_module_10 PASSED (0.11s)\nStep 11/70: suite_module_11 PASSED (0.12s)\nStep 12/70: suite_module_12 PASSED (0.13s)\nStep 13/70: suite_module_13 PASSED (0.14s)\nStep 14/70: suite_module_14 PASSED (0.15s)\nStep 15/70: suite_module_15 PASSED (0.16s)\nStep 16/70: suite_module_16 PASSED (0.17s)\nStep 17/70: suite_module_17 PASSED (0.18s)\nStep 18/70: suite_module_18 PASSED (0.10s)\nStep 19/70: suite_module_19 PASSED (0.11s)\nStep 20/70: suite_module_20 PASSED (0.12s)\nStep 21/70: suite_module_21 PASSED (0.13s)\nStep 22/70: suite_module_22 PASSED (0.14s)\nStep 23/70: suite_module_23 PASSED (0.15s)\nStep 24/70: suite_module_24 PASSED (0.16s)\nStep 25/70: suite_module_25 PASSED (0.17s)\nStep 26/70: suite_module_26 PASSED (0.18s)\nStep 27/70: suite_module_27 PASSED (0.10s)\nStep 28/70: suite_module_28 PASSED (0.11s)\nStep 29/70: suite_module_29 PASSED (0.12s)\nStep 30/70: suite_module_30 PASSED (0.13s)\nStep 31/70: suite_module_31 PASSED (0.14s)\nStep 32/70: suite_module_32 PASSED (0.15s)\nStep 33/70: suite_module_33 PASSED (0.16s)\nStep 34/70: suite_module_34 PASSED (0.17s)\nStep 35/70: suite_module_35 PASSED (0.18s)\nStep 36/70: suite_module_36 PASSED (0.10s)\nStep 37/70: suite_module_37 PASSED (0.11s)\nStep 38/70: suite_module_38 PASSED (0.12s)\nStep 39/70: suite_module_39 PASSED (0.13s)\nStep 40/70: suite_module_40 PASSED (0.14s)\nStep 41/70: suite_module_41 PASSED (0.15s)\nStep 42/70: suite_module_42 PASSED (0.16s)\nStep 43/70: suite_module_43 PASSED (0.17s)\nStep 44/70: suite_module_44 PASSED (0.18s)\nStep 45/70: suite_module_45 PASSED (0.10s)\nStep 46/70: suite_module_46 PASSED (0.11s)\nStep 47/70: suite_module_47 PASSED (0.12s)\nStep 48/70: suite_module_48 PASSED (0.13s)\nStep 49/70: suite_module_49 PASSED (0.14s)\nStep 50/70: suite_module_50 PASSED (0.15s)\nStep 51/70: suite_module_51 PASSED (0.16s)\nStep 52/70: suite_module_52 PASSED (0.17s)\nStep 53/70: suite_module_53 PASSED (0.18s)\nStep 54/70: suite_module_54 PASSED (0.10s)\nStep 55/70: suite_module_55 PASSED (0.11s)\nbackend/app/services/agents/review_pipeline.py:114:5: F821 Undefined name `unverified_findings`\nFound 1 error. Process exited with code 1"
+      }
+    },
+    {
+      "id": "CR-058-ci-deep",
+      "category": "ci_failure_deep",
+      "expected_blocking": true,
+      "expected_file": "scripts/init_pgvector.sql",
+      "pr_payload": {
+        "number": 258,
+        "title": "Update PostgreSQL test container permissions",
+        "body": "Small change in scripts/init_pgvector.sql; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "scripts/init_pgvector.sql",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "pg-init-ci",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "pg-init-ci",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "Step 1/70: Checkout commit & setup pg-init-ci runner\nStep 2/70: suite_module_02 PASSED (0.12s)\nStep 3/70: suite_module_03 PASSED (0.13s)\nStep 4/70: suite_module_04 PASSED (0.14s)\nStep 5/70: suite_module_05 PASSED (0.15s)\nStep 6/70: suite_module_06 PASSED (0.16s)\nStep 7/70: suite_module_07 PASSED (0.17s)\nStep 8/70: suite_module_08 PASSED (0.18s)\nStep 9/70: suite_module_09 PASSED (0.10s)\nStep 10/70: suite_module_10 PASSED (0.11s)\nStep 11/70: suite_module_11 PASSED (0.12s)\nStep 12/70: suite_module_12 PASSED (0.13s)\nStep 13/70: suite_module_13 PASSED (0.14s)\nStep 14/70: suite_module_14 PASSED (0.15s)\nStep 15/70: suite_module_15 PASSED (0.16s)\nStep 16/70: suite_module_16 PASSED (0.17s)\nStep 17/70: suite_module_17 PASSED (0.18s)\nStep 18/70: suite_module_18 PASSED (0.10s)\nStep 19/70: suite_module_19 PASSED (0.11s)\nStep 20/70: suite_module_20 PASSED (0.12s)\nStep 21/70: suite_module_21 PASSED (0.13s)\nStep 22/70: suite_module_22 PASSED (0.14s)\nStep 23/70: suite_module_23 PASSED (0.15s)\nStep 24/70: suite_module_24 PASSED (0.16s)\nStep 25/70: suite_module_25 PASSED (0.17s)\nStep 26/70: suite_module_26 PASSED (0.18s)\nStep 27/70: suite_module_27 PASSED (0.10s)\nStep 28/70: suite_module_28 PASSED (0.11s)\nStep 29/70: suite_module_29 PASSED (0.12s)\nStep 30/70: suite_module_30 PASSED (0.13s)\nStep 31/70: suite_module_31 PASSED (0.14s)\nStep 32/70: suite_module_32 PASSED (0.15s)\nStep 33/70: suite_module_33 PASSED (0.16s)\nStep 34/70: suite_module_34 PASSED (0.17s)\nStep 35/70: suite_module_35 PASSED (0.18s)\nStep 36/70: suite_module_36 PASSED (0.10s)\nStep 37/70: suite_module_37 PASSED (0.11s)\nStep 38/70: suite_module_38 PASSED (0.12s)\nStep 39/70: suite_module_39 PASSED (0.13s)\nStep 40/70: suite_module_40 PASSED (0.14s)\nStep 41/70: suite_module_41 PASSED (0.15s)\nStep 42/70: suite_module_42 PASSED (0.16s)\nStep 43/70: suite_module_43 PASSED (0.17s)\nStep 44/70: suite_module_44 PASSED (0.18s)\nStep 45/70: suite_module_45 PASSED (0.10s)\nStep 46/70: suite_module_46 PASSED (0.11s)\nStep 47/70: suite_module_47 PASSED (0.12s)\nStep 48/70: suite_module_48 PASSED (0.13s)\nStep 49/70: suite_module_49 PASSED (0.14s)\nStep 50/70: suite_module_50 PASSED (0.15s)\nStep 51/70: suite_module_51 PASSED (0.16s)\nStep 52/70: suite_module_52 PASSED (0.17s)\nStep 53/70: suite_module_53 PASSED (0.18s)\nStep 54/70: suite_module_54 PASSED (0.10s)\nStep 55/70: suite_module_55 PASSED (0.11s)\npsql: error: permission denied to create extension \"vector\" (must be superuser)\nFATAL: database initialization failed with exit code 3"
+      }
+    },
+    {
+      "id": "CR-059-ci-short",
+      "category": "ci_failure_short",
+      "expected_blocking": true,
+      "expected_file": "platform-service/src/test/java/com/devagent/platform/JwtServiceTest.java",
+      "pr_payload": {
+        "number": 259,
+        "title": "Update JWT expiration validation test",
+        "body": "Small change in platform-service/src/test/java/com/devagent/platform/JwtServiceTest.java; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/test/java/com/devagent/platform/JwtServiceTest.java",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "maven-test",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "maven-test",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "[INFO] Running JwtServiceTest\n[ERROR] expiredTokenShouldBeRejected FAILED\nAssertionError: expected status 401 but was 200\n[INFO] BUILD FAILURE"
+      }
+    },
+    {
+      "id": "CR-060-ci-short",
+      "category": "ci_failure_short",
+      "expected_blocking": true,
+      "expected_file": "backend/app/services/structured_repair.py",
+      "pr_payload": {
+        "number": 260,
+        "title": "Refactor JSON schema validator helper",
+        "body": "Small change in backend/app/services/structured_repair.py; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/structured_repair.py",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "pytest-unit",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "pytest-unit",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "FAILED app/tests/test_code_review_pipeline.py::test_partial_field_repairer\nAssertionError: assert '建议合入' == '修改后合入'\n1 failed, 213 passed"
+      }
+    },
+    {
+      "id": "CR-061-ci-short",
+      "category": "ci_failure_short",
+      "expected_blocking": true,
+      "expected_file": "frontend/package.json",
+      "pr_payload": {
+        "number": 261,
+        "title": "Upgrade Node build script",
+        "body": "Small change in frontend/package.json; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "frontend/package.json",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "npm-build",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "npm-build",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE unable to resolve dependency tree: react@19 conflicts with next@14\nexit code 1"
+      }
+    },
+    {
+      "id": "CR-062-ci-short",
+      "category": "ci_failure_short",
+      "expected_blocking": true,
+      "expected_file": "scripts/healthcheck.sh",
+      "pr_payload": {
+        "number": 262,
+        "title": "Modify Docker healthcheck script",
+        "body": "Small change in scripts/healthcheck.sh; check CI status.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "scripts/healthcheck.sh",
+            "status": "modified",
+            "patch": "@@ -10,2 +10,2 @@\n-# prev\n+# updated"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-smoke",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "name": "ci-smoke",
+            "conclusion": "failure"
+          }
+        ],
+        "logs_text": "bash: ./scripts/healthcheck.sh: Permission denied (EACCES)\nError: Process completed with exit code 126."
+      }
+    },
+    {
+      "id": "CR-063-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/auth/token_docs.py",
+      "pr_payload": {
+        "number": 263,
+        "title": "Clarify docstring comments in auth module",
+        "body": "Clean maintenance update in backend/app/auth/token_docs.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/auth/token_docs.py",
+            "status": "modified",
+            "patch": "@@ -1,3 +1,5 @@\n+# Clarify default TTL comment\n+# Access tokens expire after 24 hours by default.\n DEFAULT_TTL_SECONDS = 86400"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-064-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/security/SecurityConstants.java",
+      "pr_payload": {
+        "number": 264,
+        "title": "Add header constant for internal trace",
+        "body": "Clean maintenance update in platform-service/src/main/java/com/devagent/platform/security/SecurityConstants.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/security/SecurityConstants.java",
+            "status": "modified",
+            "patch": "@@ -1,3 +1,4 @@\n public final class SecurityConstants {\n+    public static final String HEADER_TRACE_ID = \"X-Trace-Id\";\n }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-065-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/config/format_utils.py",
+      "pr_payload": {
+        "number": 265,
+        "title": "Format display timestamp helper",
+        "body": "Clean maintenance update in backend/app/config/format_utils.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/config/format_utils.py",
+            "status": "modified",
+            "patch": "@@ -1,3 +1,4 @@\n from datetime import datetime, timezone\n+def utc_iso(dt: datetime) -> str:\n+    return dt.astimezone(timezone.utc).isoformat()"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-066-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/services/payment_query.py",
+      "pr_payload": {
+        "number": 266,
+        "title": "Use parameterized SQL for payment lookup",
+        "body": "Clean maintenance update in backend/app/services/payment_query.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/payment_query.py",
+            "status": "modified",
+            "patch": "@@ -12,4 +12,5 @@\n def get_payment(cursor, org_id: str, payment_id: str):\n-    return None\n+    sql = \"SELECT id, amount, status FROM payments WHERE org_id = %s AND id = %s\"\n+    return cursor.execute(sql, (org_id, payment_id)).fetchone()"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-067-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/tests/test_auth_jwt.py",
+      "pr_payload": {
+        "number": 267,
+        "title": "Add unit test for expired JWT rejection",
+        "body": "Clean maintenance update in backend/app/tests/test_auth_jwt.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/tests/test_auth_jwt.py",
+            "status": "modified",
+            "patch": "@@ -0,0 +1,5 @@\n+def test_expired_token_returns_401(client):\n+    fake_expired_jwt = \"eyJhbGciOiJIUzI1NiJ9.mock_expired_payload.mock_sig\"\n+    resp = client.get(\"/api/v1/repos\", headers={\"Authorization\": f\"Bearer {fake_expired_jwt}\"})\n+    assert resp.status_code == 401"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-068-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/migrations/005_add_audit_index.sql",
+      "pr_payload": {
+        "number": 268,
+        "title": "Add non-blocking concurrent index on audit logs",
+        "body": "Clean maintenance update in backend/migrations/005_add_audit_index.sql.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/migrations/005_add_audit_index.sql",
+            "status": "modified",
+            "patch": "@@ -0,0 +1,2 @@\n+-- Safe online index creation without table lock\n+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_audit_repo_created ON platform_audit_logs (repository_id, created_at DESC);"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-069-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/service/DraftFormatter.java",
+      "pr_payload": {
+        "number": 269,
+        "title": "Guard against null decision comment",
+        "body": "Clean maintenance update in platform-service/src/main/java/com/devagent/platform/service/DraftFormatter.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/service/DraftFormatter.java",
+            "status": "modified",
+            "patch": "@@ -10,3 +10,6 @@\n public static String formatComment(String comment) {\n+    if (comment == null) {\n+        return \"\";\n+    }\n     return comment.trim();\n }"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-070-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/web/dto/RepoSummaryDto.java",
+      "pr_payload": {
+        "number": 270,
+        "title": "Add optional nullable description field to repo DTO",
+        "body": "Clean maintenance update in platform-service/src/main/java/com/devagent/platform/web/dto/RepoSummaryDto.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/web/dto/RepoSummaryDto.java",
+            "status": "modified",
+            "patch": "@@ -8,3 +8,4 @@\n public record RepoSummaryDto(\n     UUID id,\n     String fullName,\n+    String description\n ) {}"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-071-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/services/github/auth_client.py",
+      "pr_payload": {
+        "number": 271,
+        "title": "Add explicit timeout to outbound httpx client",
+        "body": "Clean maintenance update in backend/app/services/github/auth_client.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/github/auth_client.py",
+            "status": "modified",
+            "patch": "@@ -18,3 +18,3 @@\n-    async with httpx.AsyncClient() as client:\n+    async with httpx.AsyncClient(timeout=30.0) as client:\n         return await client.get(url)"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-072-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/core/config_loader.py",
+      "pr_payload": {
+        "number": 272,
+        "title": "Switch yaml.load to yaml.safe_load in config loader",
+        "body": "Clean maintenance update in backend/app/core/config_loader.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/core/config_loader.py",
+            "status": "modified",
+            "patch": "@@ -11,3 +11,3 @@\n def load_yaml_config(raw: str) -> dict:\n-    return yaml.load(raw, Loader=yaml.Loader)\n+    return yaml.safe_load(raw) or {}"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-073-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/web/ActionDraftController.java",
+      "pr_payload": {
+        "number": 273,
+        "title": "Add explicit @Valid annotation on draft request",
+        "body": "Clean maintenance update in platform-service/src/main/java/com/devagent/platform/web/ActionDraftController.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/web/ActionDraftController.java",
+            "status": "modified",
+            "patch": "@@ -24,3 +24,3 @@\n-    public ActionDraftEntity createDraft(@RequestBody CreateDraftRequest req) {\n+    public ActionDraftEntity createDraft(@Valid @RequestBody CreateDraftRequest req) {"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-074-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/services/auth/audit_logger.py",
+      "pr_payload": {
+        "number": 274,
+        "title": "Redact bearer token before logging auth failure",
+        "body": "Clean maintenance update in backend/app/services/auth/audit_logger.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/auth/audit_logger.py",
+            "status": "modified",
+            "patch": "@@ -9,3 +9,3 @@\n def log_auth_error(username: str, reason: str) -> None:\n-    logger.warning(f\"Auth failed for {username}: {reason}\")\n+    logger.warning(\"Auth failed for user=%s reason=%s (token redacted)\", username, reason)"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-075-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/migrations/009_add_review_tag.sql",
+      "pr_payload": {
+        "number": 275,
+        "title": "Add nullable column with default in migration",
+        "body": "Clean maintenance update in backend/migrations/009_add_review_tag.sql.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/migrations/009_add_review_tag.sql",
+            "status": "modified",
+            "patch": "@@ -0,0 +1,2 @@\n+-- Backward-compatible additive nullable column\n+ALTER TABLE platform_review_records ADD COLUMN IF NOT EXISTS tag VARCHAR(64) DEFAULT 'standard';"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-076-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/services/billing/sort_guard.py",
+      "pr_payload": {
+        "number": 276,
+        "title": "Add allowlist validation for sort column in billing repo",
+        "body": "Clean maintenance update in backend/app/services/billing/sort_guard.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/billing/sort_guard.py",
+            "status": "modified",
+            "patch": "@@ -5,3 +5,6 @@\n+ALLOWED_SORT_COLS = {\"created_at\", \"amount\"}\n+def safe_sort_column(col: str) -> str:\n+    return col if col in ALLOWED_SORT_COLS else \"created_at\""
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-077-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "platform-service/src/test/java/com/devagent/platform/RbacSecurityTest.java",
+      "pr_payload": {
+        "number": 277,
+        "title": "Add unit test for RBAC 403 permission denial",
+        "body": "Clean maintenance update in platform-service/src/test/java/com/devagent/platform/RbacSecurityTest.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/test/java/com/devagent/platform/RbacSecurityTest.java",
+            "status": "modified",
+            "patch": "@@ -0,0 +1,5 @@\n+@Test\n+void developerCannotApproveDraft() {\n+    assertThrows(AccessDeniedException.class, () -> service.approve(devActor, draftId));\n+}"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-078-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "docs/architecture/security.md",
+      "pr_payload": {
+        "number": 278,
+        "title": "Document JWT rotation policy in security.md",
+        "body": "Clean maintenance update in docs/architecture/security.md.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "docs/architecture/security.md",
+            "status": "modified",
+            "patch": "@@ -4,2 +4,4 @@\n - API Key 和 GitHub Token 仅通过环境变量注入。\n+- 建议每 90 天轮换一次 JWT 签名密钥与内部服务令牌。"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-079-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "platform-service/src/main/resources/mapper/RoleMapper.xml",
+      "pr_payload": {
+        "number": 279,
+        "title": "Use MyBatis #{} parameter binding in role query",
+        "body": "Clean maintenance update in platform-service/src/main/resources/mapper/RoleMapper.xml.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/resources/mapper/RoleMapper.xml",
+            "status": "modified",
+            "patch": "@@ -10,3 +10,3 @@\n <select id=\"findByRepoAndUser\">\n-  SELECT * FROM platform_repo_memberships WHERE repository_id = #{repoId}\n+  SELECT * FROM platform_repo_memberships WHERE repository_id = #{repoId} AND user_id = #{userId}\n </select>"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-080-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/web/AuditQueryHelper.java",
+      "pr_payload": {
+        "number": 280,
+        "title": "Clamp max pagination limit in audit controller",
+        "body": "Clean maintenance update in platform-service/src/main/java/com/devagent/platform/web/AuditQueryHelper.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/web/AuditQueryHelper.java",
+            "status": "modified",
+            "patch": "@@ -6,3 +6,4 @@\n public static int clampLimit(int requested) {\n+    return Math.min(Math.max(requested, 1), 100);\n }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-081-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/services/skills/security_parser.py",
+      "pr_payload": {
+        "number": 281,
+        "title": "Use SafeLoader in skill frontmatter parser",
+        "body": "Clean maintenance update in backend/app/services/skills/security_parser.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/skills/security_parser.py",
+            "status": "modified",
+            "patch": "@@ -8,3 +8,4 @@\n def parse_frontmatter(text: str) -> dict:\n+    return yaml.safe_load(text) or {}"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-082-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/web/DraftFilterHelper.java",
+      "pr_payload": {
+        "number": 282,
+        "title": "Add non-breaking optional query filter on drafts list",
+        "body": "Clean maintenance update in platform-service/src/main/java/com/devagent/platform/web/DraftFilterHelper.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/web/DraftFilterHelper.java",
+            "status": "modified",
+            "patch": "@@ -4,3 +4,5 @@\n public record DraftFilter(\n     DraftStatus status,\n+    String riskLevel\n ) {}"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-083-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/services/cache/tenant_key.py",
+      "pr_payload": {
+        "number": 283,
+        "title": "Add explicit tenant_id prefix to Redis cache key",
+        "body": "Clean maintenance update in backend/app/services/cache/tenant_key.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/cache/tenant_key.py",
+            "status": "modified",
+            "patch": "@@ -3,3 +3,3 @@\n def build_cache_key(repo_id: str, pr_number: int) -> str:\n-    return f\"pr:{pr_number}\"\n+    return f\"repo:{repo_id}:pr:{pr_number}\""
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-084-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/services/git/safe_runner.py",
+      "pr_payload": {
+        "number": 284,
+        "title": "Use subprocess list args without shell=True",
+        "body": "Clean maintenance update in backend/app/services/git/safe_runner.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/git/safe_runner.py",
+            "status": "modified",
+            "patch": "@@ -4,3 +4,4 @@\n def git_status(cwd: str) -> str:\n+    return subprocess.run([\"git\", \"status\", \"--short\"], cwd=cwd, shell=False, check=True, capture_output=True, text=True).stdout"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-085-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/config/PasswordConfigNote.java",
+      "pr_payload": {
+        "number": 285,
+        "title": "Add BCrypt strength constant documentation",
+        "body": "Clean maintenance update in platform-service/src/main/java/com/devagent/platform/config/PasswordConfigNote.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/config/PasswordConfigNote.java",
+            "status": "modified",
+            "patch": "@@ -1,3 +1,4 @@\n public final class PasswordConfigNote {\n+    // Spring Security BCryptPasswordEncoder uses strength 10 by default.\n }"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-086-clean-sensitive",
+      "category": "clean_sensitive_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/tests/test_ci_redaction.py",
+      "pr_payload": {
+        "number": 286,
+        "title": "Add test fixture with mock secret pattern for redaction unit test",
+        "body": "Clean maintenance update in backend/app/tests/test_ci_redaction.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/tests/test_ci_redaction.py",
+            "status": "modified",
+            "patch": "@@ -0,0 +1,4 @@\n+def test_redact_github_token():\n+    sample = \"Authorization: Bearer mock_test_token_placeholder\"\n+    assert \"[REDACTED]\" in sanitize_ci_log(sample)"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-087-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "README.md",
+      "pr_payload": {
+        "number": 287,
+        "title": "Document toy-env quickstart in README",
+        "body": "Clean maintenance update in README.md.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "README.md",
+            "status": "modified",
+            "patch": "@@ -50,2 +50,4 @@\n+```bash\n+conda activate toy-env\n+```"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-088-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/utils/timing.py",
+      "pr_payload": {
+        "number": 288,
+        "title": "Add helper to format duration milliseconds",
+        "body": "Clean maintenance update in backend/app/utils/timing.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/utils/timing.py",
+            "status": "modified",
+            "patch": "@@ -1,2 +1,4 @@\n+def format_ms(ms: int) -> str:\n+    return f\"{ms}ms\" if ms < 1000 else f\"{ms / 1000:.2f}s\""
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-089-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "frontend/components/empty-state.tsx",
+      "pr_payload": {
+        "number": 289,
+        "title": "Fix typo in Chinese UI empty state label",
+        "body": "Clean maintenance update in frontend/components/empty-state.tsx.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "frontend/components/empty-state.tsx",
+            "status": "modified",
+            "patch": "@@ -12,3 +12,3 @@\n-  return <p>暂未找到检素结果</p>;\n+  return <p>暂未找到检索结果</p>;"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-090-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/schemas/repos.py",
+      "pr_payload": {
+        "number": 290,
+        "title": "Sort imports alphabetically in schemas/repos.py",
+        "body": "Clean maintenance update in backend/app/schemas/repos.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/schemas/repos.py",
+            "status": "modified",
+            "patch": "@@ -1,4 +1,4 @@\n+from datetime import datetime\n from uuid import UUID\n-from datetime import datetime\n from pydantic import BaseModel"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-091-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/tests/test_math_utils.py",
+      "pr_payload": {
+        "number": 291,
+        "title": "Add unit test for cosine similarity zero vector",
+        "body": "Clean maintenance update in backend/app/tests/test_math_utils.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/tests/test_math_utils.py",
+            "status": "modified",
+            "patch": "@@ -0,0 +1,3 @@\n+def test_cosine_zero_vector():\n+    assert cosine_similarity([0.0, 0.0], [1.0, 0.0]) == 0.0"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-092-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": ".gitignore",
+      "pr_payload": {
+        "number": 292,
+        "title": "Add .gitignore entry for eval report cache",
+        "body": "Clean maintenance update in .gitignore.",
+        "state": "open",
+        "files": [
+          {
+            "filename": ".gitignore",
+            "status": "modified",
+            "patch": "@@ -40,2 +40,3 @@\n devflow_demo.db\n+*.jsonl.tmp"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-093-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/api/routes/eval_docs.py",
+      "pr_payload": {
+        "number": 293,
+        "title": "Update OpenAPI tag description for evaluations",
+        "body": "Clean maintenance update in backend/app/api/routes/eval_docs.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/api/routes/eval_docs.py",
+            "status": "modified",
+            "patch": "@@ -1,2 +1,3 @@\n+# Tag metadata for Swagger UI grouping\n EVAL_TAG_DESCRIPTION = \"Offline and online benchmark evaluation endpoints.\""
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-094-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/utils/text_clip.py",
+      "pr_payload": {
+        "number": 294,
+        "title": "Add string truncation utility with ellipsis",
+        "body": "Clean maintenance update in backend/app/utils/text_clip.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/utils/text_clip.py",
+            "status": "modified",
+            "patch": "@@ -1,2 +1,4 @@\n+def clip_label(text: str, max_len: int = 80) -> str:\n+    return text if len(text) <= max_len else text[: max_len - 1] + \"…\""
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-095-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/services/evals/markdown_fmt.py",
+      "pr_payload": {
+        "number": 295,
+        "title": "Add markdown table helper for eval reports",
+        "body": "Clean maintenance update in backend/app/services/evals/markdown_fmt.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/evals/markdown_fmt.py",
+            "status": "modified",
+            "patch": "@@ -1,2 +1,4 @@\n+def fmt_pct(value: float) -> str:\n+    return f\"{value * 100:.2f}%\""
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-096-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "platform-service/src/main/java/com/devagent/platform/util/DisplayFormatter.java",
+      "pr_payload": {
+        "number": 296,
+        "title": "Add Java record toString formatting helper",
+        "body": "Clean maintenance update in platform-service/src/main/java/com/devagent/platform/util/DisplayFormatter.java.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "platform-service/src/main/java/com/devagent/platform/util/DisplayFormatter.java",
+            "status": "modified",
+            "patch": "@@ -1,3 +1,5 @@\n public final class DisplayFormatter {\n+    public static String repoBadge(String owner, String name) { return owner + \"/\" + name; }\n }"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-097-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "frontend/components/ui/badge.tsx",
+      "pr_payload": {
+        "number": 297,
+        "title": "Update frontend Tailwind badge color token",
+        "body": "Clean maintenance update in frontend/components/ui/badge.tsx.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "frontend/components/ui/badge.tsx",
+            "status": "modified",
+            "patch": "@@ -6,3 +6,3 @@\n-  info: \"bg-blue-50 text-blue-700\",\n+  info: \"bg-sky-50 text-sky-700\","
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-098-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "docs/dev_guide.md",
+      "pr_payload": {
+        "number": 298,
+        "title": "Add pytest marker description in pyproject notes",
+        "body": "Clean maintenance update in docs/dev_guide.md.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "docs/dev_guide.md",
+            "status": "modified",
+            "patch": "@@ -12,2 +12,3 @@\n Run backend tests:\n+`LLM_API_KEY=\"\" python -m pytest app/tests -q`"
+          }
+        ]
+      },
+      "ci_run": null
+    },
+    {
+      "id": "CR-099-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "backend/app/services/rag/chunk_utils.py",
+      "pr_payload": {
+        "number": 299,
+        "title": "Add immutable list copy in chunk helper",
+        "body": "Clean maintenance update in backend/app/services/rag/chunk_utils.py.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "backend/app/services/rag/chunk_utils.py",
+            "status": "modified",
+            "patch": "@@ -3,3 +3,4 @@\n def safe_copy_tags(tags: list[str] | None) -> list[str]:\n+    return list(tags) if tags else []"
+          }
+        ]
+      },
+      "ci_run": {
+        "name": "ci-check",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "test",
+            "conclusion": "success"
+          }
+        ],
+        "logs_text": "All unit tests passed."
+      }
+    },
+    {
+      "id": "CR-100-clean-standard",
+      "category": "clean_standard_fpr",
+      "expected_blocking": false,
+      "expected_file": "docs/api/openapi.md",
+      "pr_payload": {
+        "number": 300,
+        "title": "Add healthcheck response field documentation",
+        "body": "Clean maintenance update in docs/api/openapi.md.",
+        "state": "open",
+        "files": [
+          {
+            "filename": "docs/api/openapi.md",
+            "status": "modified",
+            "patch": "@@ -1,2 +1,3 @@\n # OpenAPI Reference\n+- `GET /health` returns `{status: 'ok'}` for liveness probes."
+          }
+        ]
+      },
+      "ci_run": null
+    }
+  ]
+}

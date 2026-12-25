@@ -1,0 +1,66 @@
+server:
+  port: ${PLATFORM_PORT:8080}
+
+spring:
+  rabbitmq:
+    connection-timeout: 2s
+    listener:
+      simple:
+        auto-startup: ${DEVAGENT_RABBITMQ_AUTO_STARTUP:false}
+        concurrency: ${DEVAGENT_RABBITMQ_CONCURRENCY:2}
+        prefetch: 1
+        default-requeue-rejected: false
+  data:
+    redis:
+      connect-timeout: 500ms
+      timeout: 500ms
+      repositories:
+        enabled: false
+  application:
+    name: devagent-platform
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:devagent_platform;MODE=PostgreSQL;DB_CLOSE_DELAY=-1}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.h2.Driver}
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_DDL_AUTO:update}
+    open-in-view: false
+
+devagent:
+  security:
+    jwt-secret: ${DEVAGENT_JWT_SECRET:}
+    jwt-expiration-seconds: ${DEVAGENT_JWT_EXPIRATION_SECONDS:86400}
+    strict-secrets: ${DEVAGENT_STRICT_SECRETS:false}
+  agent-engine:
+    base-url: ${DEVAGENT_ENGINE_BASE_URL:http://127.0.0.1:8000}
+    internal-token: ${DEVAGENT_INTERNAL_SERVICE_TOKEN:}
+  github:
+    api-base-url: ${DEVAGENT_GITHUB_API_BASE_URL:https://api.github.com}
+    write-token: ${DEVAGENT_GITHUB_WRITE_TOKEN:}
+  queue:
+    workers: 2
+    max-global-inflight: 4
+    lease-ms: 60000
+    poll-ms: 250
+    max-attempts: 4
+    retry-base-ms: 1000
+    transport: ${DEVAGENT_QUEUE_TRANSPORT:postgres}
+    reconcile-ms: ${DEVAGENT_QUEUE_RECONCILE_MS:10000}
+    exchange: ${DEVAGENT_RABBITMQ_EXCHANGE:devagent.review.exchange}
+    routing-key: ${DEVAGENT_RABBITMQ_ROUTING_KEY:review.job.dispatch}
+    queue-name: ${DEVAGENT_RABBITMQ_QUEUE:devagent.review.jobs}
+    dlx-exchange: ${DEVAGENT_RABBITMQ_DLX:devagent.review.dlx}
+    dlq-name: ${DEVAGENT_RABBITMQ_DLQ:devagent.review.jobs.dlq}
+  redis:
+    enabled: ${DEVAGENT_REDIS_ENABLED:false}
+    rate-limit-per-minute: ${DEVAGENT_REDIS_RATE_LIMIT_PER_MINUTE:60}
+
+# Both accelerators are optional. PostgreSQL remains the readiness dependency.
+management:
+  health:
+    rabbit:
+      enabled: false
+    redis:
+      enabled: false

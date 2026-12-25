@@ -1,0 +1,269 @@
+name: devagent
+
+x-health: &health
+  interval: 10s
+  timeout: 5s
+  retries: 10
+  start_period: 15s
+
+x-langfuse-env: &langfuse-env
+  NEXTAUTH_URL: http://localhost:${LANGFUSE_PORT:-3100}
+  NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:-devagent-local-session-change-before-deployment}
+  SALT: ${LANGFUSE_SALT:-devagent-local-salt}
+  ENCRYPTION_KEY:
+  TELEMETRY_ENABLED: "false"
+  DATABASE_URL: postgresql://${POSTGRES_USER:-devagent}:${POSTGRES_PASSWORD:-devagent_dev}@postgres:5432/langfuse
+  CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_USER: devagent
+  CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-devagent_dev}
+  CLICKHOUSE_CLUSTER_ENABLED: "false"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_REGION: us-east-1
+  LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-devagent}
+  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-devagent_dev}
+  LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+  LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+  LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_MEDIA_UPLOAD_REGION: us-east-1
+  LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://localhost:${MINIO_PORT:-9000}
+  LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-devagent}
+  LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-devagent_dev}
+  LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+  LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-devagent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devagent_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-devagent}
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./scripts/init_pgvector.sql:/docker-entrypoint-initdb.d/01-init-pgvector.sql:ro
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: ["redis_data:/data"]
+    ports: ["127.0.0.1:${REDIS_PORT:-6379}:6379"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "redis-cli", "ping"]
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    hostname: rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-devagent}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-devagent_dev}
+    volumes: ["rabbit_data:/var/lib/rabbitmq"]
+    ports: ["127.0.0.1:${RABBITMQ_PORT:-5672}:5672", "127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    ports: ["127.0.0.1:${BACKEND_PORT:-8000}:8000"]
+    volumes: ["agent_data:/app/.data"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    environment:
+      APP_NAME: DevAgent
+      APP_ENV: ${APP_ENV:-development}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:${FRONTEND_PORT:-3000},http://127.0.0.1:${FRONTEND_PORT:-3000}}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-devagent}:${POSTGRES_PASSWORD:-devagent_dev}@postgres:5432/${POSTGRES_DB:-devagent}
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-devagent}:${RABBITMQ_DEFAULT_PASS:-devagent_dev}@rabbitmq:5672/
+      INTERNAL_SERVICE_TOKEN: ${DEVAGENT_INTERNAL_SERVICE_TOKEN:-devagent-internal-dev-token}
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
+      EVIDENCE_STORE_PATH: ${EVIDENCE_STORE_PATH:-.data/evidence_artifacts.sqlite3}
+      EVIDENCE_TTL_SECONDS: ${EVIDENCE_TTL_SECONDS:-604800}
+      REVIEW_ALLOWED_REPO_ROOTS: ${REVIEW_ALLOWED_REPO_ROOTS:-}
+      GITHUB_READONLY_TOKEN: ${GITHUB_READONLY_TOKEN:-}
+      GITHUB_API_BASE_URL: ${GITHUB_API_BASE_URL:-https://api.github.com}
+      GITHUB_ALLOWED_API_HOSTS: ${GITHUB_ALLOWED_API_HOSTS:-}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      LLM_USE_LITELLM: ${LLM_USE_LITELLM:-true}
+      LLM_FALLBACK_MODELS: ${LLM_FALLBACK_MODELS:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      REFLECTION_LLM_MODEL: ${REFLECTION_LLM_MODEL:-gpt-4o}
+      PROMPT_CACHE_KEY: devagent-review-v1
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-deterministic}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-https://api.openai.com/v1}
+      MILVUS_ENABLED: ${MILVUS_ENABLED:-false}
+      MILVUS_URI: http://milvus:19530
+      MILVUS_COLLECTION: ${MILVUS_COLLECTION:-devagent_rag_v1}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+
+  platform-service:
+    build: ./platform-service
+    restart: unless-stopped
+    ports: ["127.0.0.1:${PLATFORM_PORT:-8080}:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      backend: {condition: service_healthy}
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-devagent}
+      SPRING_DATASOURCE_DRIVER: org.postgresql.Driver
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-devagent}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-devagent_dev}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-devagent}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:-devagent_dev}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:${FRONTEND_PORT:-3000},http://127.0.0.1:${FRONTEND_PORT:-3000}}
+      DEVAGENT_ENGINE_BASE_URL: http://backend:8000
+      DEVAGENT_INTERNAL_SERVICE_TOKEN: ${DEVAGENT_INTERNAL_SERVICE_TOKEN:-devagent-internal-dev-token}
+      DEVAGENT_JWT_SECRET: ${DEVAGENT_JWT_SECRET:-devagent-local-jwt-secret-key-please-override-in-production-256bit}
+      DEVAGENT_STRICT_SECRETS: ${DEVAGENT_STRICT_SECRETS:-false}
+      DEVAGENT_GITHUB_WRITE_TOKEN: ${DEVAGENT_GITHUB_WRITE_TOKEN:-}
+      DEVAGENT_REDIS_ENABLED: ${DEVAGENT_REDIS_ENABLED:-true}
+      DEVAGENT_REDIS_RATE_LIMIT_PER_MINUTE: ${DEVAGENT_REDIS_RATE_LIMIT_PER_MINUTE:-60}
+      DEVAGENT_QUEUE_TRANSPORT: ${DEVAGENT_QUEUE_TRANSPORT:-rabbitmq}
+      DEVAGENT_RABBITMQ_AUTO_STARTUP: ${DEVAGENT_RABBITMQ_AUTO_STARTUP:-true}
+      DEVAGENT_RABBITMQ_EXCHANGE: ${DEVAGENT_RABBITMQ_EXCHANGE:-devagent.review.exchange}
+      DEVAGENT_RABBITMQ_ROUTING_KEY: ${DEVAGENT_RABBITMQ_ROUTING_KEY:-review.job.dispatch}
+      DEVAGENT_RABBITMQ_QUEUE: ${DEVAGENT_RABBITMQ_QUEUE:-devagent.review.jobs}
+      DEVAGENT_RABBITMQ_DLX: ${DEVAGENT_RABBITMQ_DLX:-devagent.review.dlx}
+      DEVAGENT_RABBITMQ_DLQ: ${DEVAGENT_RABBITMQ_DLQ:-devagent.review.jobs.dlq}
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:${BACKEND_PORT:-8000}}
+        NEXT_PUBLIC_PLATFORM_API_BASE_URL: ${NEXT_PUBLIC_PLATFORM_API_BASE_URL:-http://localhost:${PLATFORM_PORT:-8080}}
+    restart: unless-stopped
+    ports: ["127.0.0.1:${FRONTEND_PORT:-3000}:3000"]
+    depends_on:
+      backend: {condition: service_healthy}
+      platform-service: {condition: service_healthy}
+
+  etcd:
+    profiles: [milvus]
+    image: quay.io/coreos/etcd:v3.5.18
+    restart: unless-stopped
+    command: ["etcd", "--advertise-client-urls=http://etcd:2379", "--listen-client-urls=http://0.0.0.0:2379", "--data-dir=/etcd"]
+    environment:
+      ETCD_AUTO_COMPACTION_MODE: revision
+      ETCD_AUTO_COMPACTION_RETENTION: "1000"
+      ETCD_QUOTA_BACKEND_BYTES: "4294967296"
+    volumes: ["etcd_data:/etcd"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "etcdctl", "endpoint", "health"]
+
+  minio:
+    profiles: [milvus, langfuse]
+    image: coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-devagent}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-devagent_dev}
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["mkdir -p /data/langfuse && exec minio server --console-address :9001 /data"]
+    volumes: ["minio_data:/data"]
+    ports: ["127.0.0.1:${MINIO_PORT:-9000}:9000", "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "mc", "ready", "local"]
+
+  milvus:
+    profiles: [milvus]
+    image: milvusdb/milvus:v2.5.4
+    restart: unless-stopped
+    command: ["milvus", "run", "standalone"]
+    environment:
+      ETCD_ENDPOINTS: etcd:2379
+      MINIO_ADDRESS: minio:9000
+      MINIO_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-devagent}
+      MINIO_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-devagent_dev}
+    volumes: ["milvus_data:/var/lib/milvus"]
+    ports: ["127.0.0.1:${MILVUS_PORT:-19530}:19530"]
+    depends_on:
+      etcd: {condition: service_healthy}
+      minio: {condition: service_healthy}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://localhost:9091/healthz"]
+
+  clickhouse:
+    profiles: [langfuse]
+    image: clickhouse/clickhouse-server:25.8
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_USER: devagent
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-devagent_dev}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes: ["clickhouse_data:/var/lib/clickhouse"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
+
+  langfuse-worker:
+    profiles: [langfuse]
+    image: langfuse/langfuse-worker:3
+    restart: unless-stopped
+    environment: *langfuse-env
+    depends_on: &langfuse-deps
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}
+      minio: {condition: service_healthy}
+
+  langfuse:
+    profiles: [langfuse]
+    image: langfuse/langfuse:3
+    restart: unless-stopped
+    ports: ["127.0.0.1:${LANGFUSE_PORT:-3100}:3000"]
+    environment: *langfuse-env
+    depends_on: *langfuse-deps
+
+  litellm:
+    profiles: [litellm]
+    image: ghcr.io/berriai/litellm:main-stable
+    restart: unless-stopped
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
+      UPSTREAM_API_KEY: ${UPSTREAM_API_KEY:-}
+      UPSTREAM_BASE_URL: ${UPSTREAM_BASE_URL:-https://api.openai.com/v1}
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+    volumes: ["./scripts/litellm.yaml:/app/config.yaml:ro"]
+    ports: ["127.0.0.1:${LITELLM_PORT:-4000}:4000"]
+
+volumes:
+  pg_data:
+  redis_data:
+  rabbit_data:
+  agent_data:
+  etcd_data:
+  minio_data:
+  milvus_data:
+  clickhouse_data:
