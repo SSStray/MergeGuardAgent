@@ -37,7 +37,7 @@
 
 传统静态扫描规则难以理解跨文件业务逻辑与 CI 上下文，而直接把大模型接到 GitHub Webhook 上写回评论，又缺乏**权限边界、长 Diff 无损定位、异步并发防脑裂与人工审批追溯**。
 
-**MergeGuardAgent**（`devagent`）将 PR 代码审查拆分为 **Spring Boot 控制平面（Java 17）** 与 **FastAPI Agent 执行平面（Python 3.11）**，把模型能力约束在可验证、可回读原文、可防注入、可审计的工程边界内。
+**MergeGuardAgent** 将 PR 代码审查拆分为 **Spring Boot 控制平面（Java 17）** 与 **FastAPI Agent 执行平面（Python 3.11）**，把模型能力约束在可验证、可回读原文、可防注入、可审计的工程边界内。
 
 ### 核心设计目标
 
@@ -116,7 +116,7 @@ Spring Control Plane (JWT + Repo RBAC + Fencing Token)
   -> X-Internal-Service-Token 常量时间鉴权
   -> EvidenceOffloadStore 无损卸载 (SQLite WAL · 编号 Diff + 脱敏 CI)
   -> 不可信证据隔离前缀 + 声明式 Skill 快照 (pr-review / ci-debug)
-  -> 自适应路由 (B1 全量 / B2 按文件 Map-Reduce / M1 按需回读)
+  -> 自适应路由 (B1 全量 / B2 按文件 Map-Reduce / MPA 多视角聚合 / M1 按需回读)
   -> 条件独立 Reviewer 交叉复核 (阻断项或置信度 < 0.75)
   -> 双层校验 (Pydantic Schema + 合并策略不变量) & 局部字段修复
   -> 只读 ActionDraft 提案回传 -> Spring 人工审批闸门 -> 唯一 GitHub 写回
@@ -141,21 +141,22 @@ Spring Control Plane (JWT + Repo RBAC + Fencing Token)
 
 ### 2. 真实开源 PR 压力测试：SWRBench-100（12 个 Python 开源仓库）
 
-从真实开源 PR 基准 **SWR-Bench**（`arXiv:2509.01494`, ACM FSE）分层抽样 **50 个带真实缺陷标注 PR + 50 个清洁 PR**（横跨 `scikit-learn`、`sympy`、`matplotlib`、`astropy`、`xarray` 等 12 个仓库，纯 Diff 无 CI 日志；详见 [live 报告](docs/eval_reports/devagent_swrbench_100_live.md) 与 [配对扩展报告](docs/eval_reports/devagent_swrbench_100_b2_reviewer_live.md)，历史实测模型为 `gpt-6-luna` / 裁判 `gpt-6.2-sol`）：
+从真实开源 PR 基准 **SWR-Bench**（`arXiv:2509.01494`, ACM FSE）分层抽样 **50 个带真实缺陷标注 PR + 50 个清洁 PR**（横跨 `scikit-learn`、`sympy`、`matplotlib`、`astropy`、`xarray` 等 12 个仓库，纯 Diff 无 CI 日志；审阅模型 `gpt-6-luna` / 裁判 `gpt-6.2-sol`；见 [Skill v0.1.1 全量 100 题报告](docs/eval_reports/mergeguard_swrbench_100_skill_v2_live.md)、[旧基线 4 臂报告](docs/eval_reports/devagent_swrbench_100_live.md) 与 [配对扩展报告](docs/eval_reports/devagent_swrbench_100_b2_reviewer_live.md)）：
 
 > [!NOTE]
 > **行业基线参照**：SWR-Bench 真实开源 PR 缺陷匹配难度极高——原论文中单次调用前沿模型 **Gemini-2.5-Pro** 的整体 F1 仅为 **`19.38%`**（功能缺陷 F1 约 `24%`），多数单模型低于 `20%`。
 
-| 评审策略 | PR F1（全量 100） | Precision | Recall | FPR | Long PR F1（4k–29k tok） | Defect F1 | 证据接地率 |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `B1` · 单轮全量上下文 | 0.3385 | 0.7333 | 0.2200 | 0.0800 | 0.4800 | 0.0615 | 89.47% |
-| `B2` · 按文件 Map-Reduce | **0.3429** | 0.6000 | **0.2400** | 0.1600 | **0.5714** | 0.1143 | 86.21% |
-| `M1` · 无损按需回读 | 0.2712 | 0.8889 | 0.1600 | 0.0200 | 0.3810 | 0.0339 | 91.67% |
-| `M2` · M1 + 条件独立复核 | 0.2456 | **1.0000** | 0.1400 | **0.0000** | 0.3810 | 0.0351 | **100.00%** |
-| `B2_R` · B2 + 条件独立复核 | 0.3030 | 0.6250 | 0.2000 | 0.1200 | 0.4800 | **0.1212** | **100.00%** |
-| `H_SIZE` · 按长度混合路由 | 0.3385 | 0.7333 | 0.2200 | 0.0800 | 0.4800 | 0.0923 | 90.00% |
+| 评审策略 | PR F1（全量 100） | Precision | Recall | FPR | Long PR F1（4k–29k tok） | Defect F1（全量 / Long） | 证据接地率 | 平均调用 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`B1` · 单轮全量（Skill v0.1.1）** | **0.4103** | 0.5714 | **0.3200** | 0.2400 | **0.6000** | 0.1026 / **0.2000** | 91.89% | **1.04** |
+| `B1` · 单轮全量（历史基线 v0.1.0） | 0.3385 | 0.7333 | 0.2200 | 0.0800 | 0.4800 | 0.0615 / 0.0800 | 89.47% | 1.02 |
+| `B2` · 按文件 Map-Reduce（v0.1.0） | 0.3429 | 0.6000 | 0.2400 | 0.1600 | 0.5714 | 0.1143 / 0.2143 | 86.21% | 4.40 |
+| `M1` · 无损按需回读（v0.1.0） | 0.2712 | 0.8889 | 0.1600 | 0.0200 | 0.3810 | 0.0339 / 0.0000 | 91.67% | 2.70 |
+| `M2` · M1 + 条件独立复核（v0.1.0） | 0.2456 | **1.0000** | 0.1400 | **0.0000** | 0.3810 | 0.0351 / 0.0000 | **100.00%** | 3.05 |
+| `B2_R` · B2 + 条件独立复核（v0.1.0） | 0.3030 | 0.6250 | 0.2000 | 0.1200 | 0.4800 | **0.1212** / 0.1600 | **100.00%** | 4.66 |
+| `H_SIZE` · 按长度混合路由（v0.1.0） | 0.3385 | 0.7333 | 0.2200 | 0.0800 | 0.4800 | 0.0923 / 0.1600 | 90.00% | 2.60 |
 
-> `PR F1` 衡量阻断决策准确性；`Defect F1` 额外要求精准命中参考缺陷；`M2` 在 100 个真实开源 PR 上实现 **`0%` 误报与 `100%` 证据接地**，但召回率保守（`14%`），印证了系统以人工终审兜底的必要性。
+> **关键进展**：在**同模型（`gpt-6-luna`）与同单次调用开销（1.04 次/PR）**下，升级通用功能/边界/API 契约审查标准（Skill v0.1.1）将全量 100 题 **PR F1 从 `0.3385` 提升至 `0.4103`（+21.2%）**、**Defect F1 提升 66.8%（`0.0615 → 0.1026`）**，Long PR 桶 PR F1 达到 **`0.6000`**、Defect F1 跃升 2.5 倍至 **`0.2000`**；`M2` 则提供 **`0%` 误报 / `100%` 接地率**的高精度档位，适合与人工终审门禁配合。代码库同时内置 `multi_perspective_agg`（`MPA`）三视角并行聚合策略，支持按需进一步抬高缺陷召回。
 
 ### 3. 队列可靠性、安全红队与防退化门禁
 
@@ -192,7 +193,7 @@ docker compose up -d --build
 - **与 [ArbitraFlow](https://github.com/SSStray/ArbitraFlow) 同机并跑**：所有暴露端口默认仅绑定回环地址（loopback）。在 `.env` 调整冲突的 `*_PORT`（例如 `POSTGRES_PORT=5433`、`REDIS_PORT=6380`、`BACKEND_PORT=8001`、`PLATFORM_PORT=8081`、`FRONTEND_PORT=3001`），修改 API 端口后需重新构建 `frontend`。
 - **在线 Embedding 配置**：设置 `EMBEDDING_PROVIDER=openai_compatible`、`EMBEDDING_BASE_URL`、`EMBEDDING_MODEL`、`EMBEDDING_DIMENSIONS` 以及独立的 `EMBEDDING_API_KEY`，重建 `backend` 并在切换向量空间后重建文档索引。
 - **GitHub 兼容主机**：默认强制 HTTPS；私有内网自建实例如需 HTTP/私网地址，须显式加入 `GITHUB_ALLOWED_API_HOSTS`。全局只读 Token 仅对 `GITHUB_API_BASE_URL` 生效。
-- **上线前安全清单**：替换 `.env.example` 全部默认口令，使用 `openssl rand -hex 32` 生成相互独立的 `DEVAGENT_JWT_SECRET` 与 `DEVAGENT_INTERNAL_SERVICE_TOKEN`，开启 `DEVAGENT_STRICT_SECRETS=true` 并配置 `TOKEN_ENCRYPTION_KEY`，收紧 CORS 并在网关层终结 TLS。
+- **上线前安全清单**：替换 `.env.example` 全部默认口令，使用 `openssl rand -hex 32` 生成相互独立的 `MERGEGUARD_JWT_SECRET` 与 `MERGEGUARD_INTERNAL_SERVICE_TOKEN`，开启 `MERGEGUARD_STRICT_SECRETS=true` 并配置 `TOKEN_ENCRYPTION_KEY`，收紧 CORS 并在网关层终结 TLS。
 - **历史库平滑升级**：升级旧库约束前请先执行 [`platform-service/scripts/upgrade_review_queue.sql`](platform-service/scripts/upgrade_review_queue.sql)。
 
 </details>

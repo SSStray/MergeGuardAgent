@@ -8,7 +8,7 @@
   "negative_cases": 54,
   "llm_meta": {
     "model": "gpt-6.2-sol",
-    "base_url": "https://sub2api-pinna.ling.plus/v1",
+    "base_url": "<redacted-openai-compatible-endpoint>",
     "reasoning_effort": "low",
     "concurrency": 3,
     "token_budget": 2400,

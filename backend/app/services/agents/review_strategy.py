@@ -77,6 +77,31 @@ class Scope:
         )
 
 
+PERSPECTIVE_INSTRUCTIONS: dict[str, str] = {
+    "correctness_edge_reviewer": (
+        "Perspective 1 — Functional Correctness & Edge-Case Tracer: Trace modified code paths with concrete inputs "
+        "line by line. Focus on logic/operator/boolean inversions, wrong formulas or return values/types/shapes, "
+        "off-by-one bounds, None/empty/zero/negative/NaN/single-element edge cases, mutated caller arguments, "
+        "wrong exception types, or stale state. Report P1/P2 ONLY when you can cite exact diff lines AND state "
+        "the concrete input or execution path that triggers the defect."
+    ),
+    "api_contract_security_reviewer": (
+        "Perspective 2 — API Contract, Compatibility, Concurrency & Security Reviewer: Inspect public signatures, "
+        "default values, parameter forwarding (dropped/ignored/misbound kwargs), backward-compatibility breaks, "
+        "database/schema/route regressions, auth/injection/path-traversal/secret-leak vulnerabilities, race "
+        "conditions, resource leaks, and CI failures. Report P1/P2 ONLY with exact diff/CI line evidence and a "
+        "concrete breaking scenario."
+    ),
+    "regression_invariant_reviewer": (
+        "Perspective 3 — PR Intent, Sibling-Branch Consistency & Regression Reviewer: Compare the PR title and "
+        "description against the actual diff. Check for partial fixes, sibling branches or callers inside the diff "
+        "that missed the corresponding update, silent behavior regressions on existing callers, broken invariants "
+        "between paired read/write or encode/decode paths, and error-handling regressions. Do NOT flag style or "
+        "purely hypothetical refactors as P1/P2."
+    ),
+}
+
+
 def plan_scopes(source: OffloadedEvidenceArtifact, raw_tokens: int, mode: str) -> tuple[dict, list[Scope]]:
     groups = defaultdict(list)
     for name, file in source.diff_files.items():
@@ -84,6 +109,12 @@ def plan_scopes(source: OffloadedEvidenceArtifact, raw_tokens: int, mode: str) -
     names = tuple(source.diff_files)
     large = len(names) >= 6 or (len(groups) >= 4 and len(names) >= 5) or raw_tokens >= 18000
     info = {"file_count": len(names), "raw_diff_tokens": raw_tokens, "clusters": len(groups), "large": large}
+    if mode == "multi_perspective_agg" and names:
+        return info, [
+            Scope("correctness_edge_reviewer", names),
+            Scope("api_contract_security_reviewer", names, True),
+            Scope("regression_invariant_reviewer", names),
+        ]
     if mode == "file_map_reduce" and names:
         # Longest-processing-time first. Keep each file intact, even for very skewed PRs.
         slots = [[] for _ in range(min(5, len(names)))]

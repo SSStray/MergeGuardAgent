@@ -1,4 +1,4 @@
-"""Read-only DevAgent review tools over stdio and authenticated Streamable HTTP."""
+"""Read-only MergeGuardAgent review tools over stdio and authenticated Streamable HTTP."""
 
 from __future__ import annotations
 
@@ -104,7 +104,7 @@ def _threaded(tool):
 
 def create_server() -> FastMCP:
     server = FastMCP(
-        "DevAgent Review",
+        "MergeGuardAgent Review",
         stateless_http=True,
         json_response=True,
         streamable_http_path="/",

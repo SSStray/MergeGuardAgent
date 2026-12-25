@@ -1,12 +1,12 @@
 > **完整性说明**：原 120 题基准集在运行至最后 2 题清洁样本（`CRV4-119-clean-std`、`CRV4-120-clean-std`）时中转 API Key 触发 `429 API_KEY_QUOTA_EXHAUSTED`；本审计报告严格剔除这 2 题断网样本，仅统计全部 **`118` 题 `api_ok=True`（702 次有效调用，0 失败）**。
 
-# DevAgent 代码审查与合入风险评估 — 生产流水线消融评测报告
+# MergeGuardAgent 代码审查与合入风险评估 — 生产流水线消融评测报告
 
 - **评测集**：`devagent-code-review-benchmark-v4.1-120-longdiff`（SHA-256: `0ca1e380c6ea84fe...`）
 - **运行模式**：`llm_real`
 - **样本数**：118 个多文件长 Diff / 深层 CI 基准 PR（66 阻断 + 52 清洁负样本）
 - **执行时间**：2026-12-09T06:26:18.844403+00:00
-- **模型配置**：`gpt-6.2-sol`（`reasoning_effort=low`，`token_budget=2400`，`max_readback_turns=3`，`base_url=https://sub2api-pinna.ling.plus/v1`）
+- **模型配置**：`gpt-6.2-sol`（`reasoning_effort=low`，`token_budget=2400`，`max_readback_turns=3`，`base_url=<redacted-openai-compatible-endpoint>`）
 - **真实 API 统计**：总调用 702 次（失败 0 次），总 Prompt Tokens=3288301，总 Completion Tokens=187254
 - **原始 PR 平均大小 vs 按需回读证据预算**：原始平均 `16757` tokens，按需回读平均 `1939` tokens（相对全量原始 Diff/CI 证据压缩 `88.4%`）
 

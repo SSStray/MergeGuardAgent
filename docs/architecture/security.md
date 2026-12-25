@@ -6,7 +6,7 @@ MergeGuardAgent enforces defense-in-depth across authentication, authorization, 
 
 | Layer | Enforcement Mechanism |
 | :--- | :--- |
-| **User Authentication** | Spring Security + JWT Bearer tokens; `SecurityStartupValidator` fails fast when `DEVAGENT_STRICT_SECRETS=true` and default/weak secrets are present. |
+| **User Authentication** | Spring Security + JWT Bearer tokens; `SecurityStartupValidator` fails fast when `MERGEGUARD_STRICT_SECRETS=true` and default/weak secrets are present. |
 | **Repository RBAC & SoD** | Four-role repository matrix (`OWNER` > `MAINTAINER` > `DEVELOPER` > `VIEWER`). Write approvals require elevated repo permissions, and **separation of duties** blocks PR authors from approving their own changes. |
 | **Physical Write Isolation** | Python execution plane (`backend/`) contains zero GitHub write methods and only accepts read-only credentials. `platform-service/` is the sole holder of external write credentials. |
 | **Approval Tamper & Stale-Head Binding** | `ActionDraft` records bind an immutable SHA-256 `contentHash` and target `headSha`. Newer PR pushes automatically supersede stale jobs and expire outdated drafts; mismatched hashes return `409 Conflict`. |

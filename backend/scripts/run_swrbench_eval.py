@@ -25,6 +25,10 @@ ARMS = {
     "M1": "single_loop_offload",
     "M2": "offload_conditional_reviewer",
 }
+ALL_ARMS = {
+    **ARMS,
+    "MPA": "multi_perspective_agg",
+}
 FULL_BUDGET = 36000
 TURNS = 4
 ORDERS = tuple(permutations(("B1", "B2", "M1")))
@@ -111,6 +115,7 @@ class Experiment:
         offload_budget=4000,
         paired=True,
         cache_dir=None,
+        arms=None,
     ):
         from app.services.agents.review_strategy import load_skill
         from app.services.context_compression import prompt_cache_model_kwargs
@@ -121,6 +126,10 @@ class Experiment:
         self.cache_dir = cache_dir
         self.offload_budget = offload_budget
         self.paired = paired
+        selected = list(ARMS) if arms is None else list(arms)
+        if not selected or any(a not in ALL_ARMS for a in selected):
+            raise ValueError(f"Unsupported arms: {selected}")
+        self.arms = {a: ALL_ARMS[a] for a in selected}
         services = ROOT / "app/services"
         code = [
             Path(__file__),
@@ -164,7 +173,7 @@ class Experiment:
     async def review(self, arm, case_id, payload, primary=None):
         from app.services.agents.review_pipeline import CodeReviewPipeline
 
-        full = arm in ("B1", "B2")
+        full = arm in ("B1", "B2", "MPA")
         budget = FULL_BUDGET if full else self.offload_budget
         tape = primary["tape"] if arm == "M2" and self.paired else None
         key = [
@@ -172,7 +181,7 @@ class Experiment:
             self.config["skill_sha256"],
             self.config["cache_options_sha256"],
             self.config["review"],
-            ARMS[arm],
+            ALL_ARMS[arm],
             budget,
             TURNS,
             payload,
@@ -183,7 +192,7 @@ class Experiment:
             session = Session(self.client, self.limiter, record=arm == "M1", replay=tape)
             run = await CodeReviewPipeline(llm=session).run(
                 pr_payload=payload,
-                orchestration_mode=ARMS[arm],
+                orchestration_mode=ALL_ARMS[arm],
                 token_budget=budget,
                 max_readback_turns=TURNS,
             )
@@ -236,15 +245,20 @@ class Experiment:
         async with self.workers:
             reviews = {}
             # Counterbalance cold-prefix effects. Keep the two paired arms adjacent.
-            for arm in order:
+            ordered = [arm for arm in order if arm in self.arms] + [
+                arm for arm in self.arms if arm not in order and arm != "M2"
+            ]
+            for arm in ordered:
                 reviews[arm] = await self.review(arm, case["id"], case["pr_payload"], reviews.get("M1"))
-                if arm == "M1":
+                if arm == "M1" and "M2" in self.arms:
                     reviews["M2"] = await self.review("M2", case["id"], case["pr_payload"], reviews["M1"])
+            if "M2" in self.arms and "M2" not in reviews:
+                reviews["M2"] = await self.review("M2", case["id"], case["pr_payload"], None)
 
             # Seal all reviews before reading references. Identical findings on a PR
             # receive the same verdict even when the provider is nondeterministic.
             rows, decisions = {}, {}
-            for arm in ARMS:
+            for arm in self.arms:
                 result = reviews[arm]
                 result.pop("tape", None)
                 report = result["report"]
@@ -279,31 +293,60 @@ class Experiment:
             return rows
 
 
-def summarize(results):
+def summarize(results, arms=None):
     from app.services.evals.swrbench_adapter import (
         QUOTAS,
         compute_metrics,
         paired_mcnemar,
     )
 
+    arm_names = list(arms) if arms is not None else (list(results[0]) if results else list(ARMS))
+    first_arm = arm_names[0]
     groups = {}
     for bucket in ("overall", *QUOTAS):
-        selected = [r for r in results if bucket == "overall" or r["B1"]["bucket"] == bucket]
+        selected = [r for r in results if bucket == "overall" or r[first_arm]["bucket"] == bucket]
         if not selected:
             continue
-        rows = {arm: [r[arm] for r in selected] for arm in ARMS}
+        rows = {arm: [r[arm] for r in selected] for arm in arm_names}
         groups[bucket] = {
             "metrics": {arm: compute_metrics(group) for arm, group in rows.items()},
-            "mcnemar": {f"{a}_vs_{b}": paired_mcnemar(rows[a], rows[b]) for a, b in combinations(ARMS, 2)},
+            "mcnemar": {f"{a}_vs_{b}": paired_mcnemar(rows[a], rows[b]) for a, b in combinations(arm_names, 2)},
         }
     return groups
+
+
+def select_stratified(cases: list[dict], limit: int) -> list[dict]:
+    """Deterministically pick balanced (short/medium/long) x (positive/clean) PRs."""
+    if limit <= 0 or limit >= len(cases):
+        return list(cases)
+    strata = {}
+    for bucket in ("short", "medium", "long"):
+        for label in (True, False):
+            strata[(bucket, label)] = [
+                c for c in cases if c["bucket"] == bucket and c["expected_blocking"] is label
+            ]
+    keys = [("short", True), ("short", False), ("medium", True), ("medium", False), ("long", True), ("long", False)]
+    selected, idx = [], {k: 0 for k in keys}
+    while len(selected) < limit:
+        progressed = False
+        for k in keys:
+            if len(selected) >= limit:
+                break
+            pool = strata[k]
+            if idx[k] < len(pool):
+                selected.append(pool[idx[k]])
+                idx[k] += 1
+                progressed = True
+        if not progressed:
+            break
+    return selected
 
 
 def markdown(report):
     cfg = report["config"]
     audit = report["audit"]
     lines = [
-        f"# DevAgent SWRBench evaluation ({report['mode']}, {report['n']} PRs)",
+        f"# MergeGuardAgent SWRBench evaluation ({report['mode']}, {report['n']} PRs)",
         "",
         report["note"],
         "",
@@ -325,6 +368,7 @@ def markdown(report):
             f"Maximum numbered evidence {audit['max_numbered_tokens']:,} tokens within {FULL_BUDGET:,}."
         ),
         "- B2 reviews whole files in up to five parallel groups. The lead sees the original diff and all file reports.",
+        "- MPA runs three parallel orthogonal perspectives (correctness/edge-cases, API/contract/security, intent/regression) sharing one static system prefix, followed by a verification aggregator over the complete numbered diff.",
         f"- M1 can read up to {cfg['offload_budget']:,} tokens over {TURNS} turns.",
         "- M2 "
         + ("replays the exact M1 primary turns" if cfg["paired_m2"] else "runs an independent primary")
@@ -380,8 +424,9 @@ def markdown(report):
         return "–" if value is None else f"{value:.4f}"
 
     for group, scores in report["groups"].items():
+        first_metrics = next(iter(scores["metrics"].values()))
         lines += [
-            f"## {group.title()} ({scores['metrics']['B1']['n']} PRs)",
+            f"## {group.title()} ({first_metrics['n']} PRs)",
             "",
             "| Arm | F1 | Precision | Recall | FPR | Defect F1 | Defect precision | Defect recall | Grounding |",
             "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -435,7 +480,15 @@ async def run(args):
     if args.source_jsonl:
         build_dataset(args.source_jsonl)
     data, fingerprint = load_dataset()
-    cases = data["cases"][: args.limit or None]
+    if getattr(args, "stratified_limit", 0):
+        cases = select_stratified(data["cases"], args.stratified_limit)
+    else:
+        cases = data["cases"][: args.limit or None]
+    arm_list = (
+        [a.strip().upper() for a in args.arms.split(",") if a.strip()]
+        if getattr(args, "arms", None)
+        else list(ARMS)
+    )
     if args.mode == "offline":
         from scripts.review_fixtures import OfflineReview
 
@@ -447,7 +500,9 @@ async def run(args):
     else:
         from app.services.llm.client import LLMClient
 
-        client, judge = LLMClient(model="gpt-6-luna"), LLMClient(model="gpt-6.2-sol")
+        review_model = getattr(args, "review_model", None) or "gpt-6-luna"
+        judge_model = getattr(args, "judge_model", None) or "gpt-6.2-sol"
+        client, judge = LLMClient(model=review_model), LLMClient(model=judge_model)
         if not client.api_key:
             raise RuntimeError("Live evaluation requires LLM_API_KEY")
         note = "Live evaluation. Functional annotations are reference defects. Clean labels reflect the supplied dataset."
@@ -459,6 +514,7 @@ async def run(args):
         offload_budget=args.offload_budget,
         paired=not args.independent_m2,
         cache_dir=args.cache_dir if args.mode == "live" else None,
+        arms=arm_list,
     )
     ranked = sorted(data["cases"], key=lambda c: digest([data["seed"], c["id"]]))
     orders = {c["id"]: ORDERS[i % len(ORDERS)] for i, c in enumerate(ranked)}
@@ -472,7 +528,7 @@ async def run(args):
         if args.mode == "live":
             summary = " ".join(
                 f"{arm}={'T' if res[arm]['predicted'] else 'F'}{'*' if (res[arm].get('judge') or {}).get('matched') else ''}"
-                for arm in ARMS
+                for arm in experiment.arms
             )
             print(
                 f"[{done}/{total}] {case['id']} ({case['bucket']}, exp={'T' if case['expected_blocking'] else 'F'}) {summary}",
@@ -482,12 +538,13 @@ async def run(args):
 
     results = await asyncio.gather(*(tracked(c) for c in cases))
     shas = [sha for c in cases for sha in data["commit_audit"][c["id"]]["resolution_shas"]]
+    ref_arm = "B1" if "B1" in experiment.arms else next(iter(experiment.arms))
     report = {
         "mode": args.mode,
         "note": note,
         "n": len(cases),
         "config": experiment.config,
-        "arms": ARMS,
+        "arms": experiment.arms,
         "source": data["source"],
         "source_sha256": data["source_sha256"],
         "seed": data["seed"],
@@ -496,15 +553,17 @@ async def run(args):
             "positive_prs": sum(c["expected_blocking"] for c in cases),
             "resolution_shas": sum(bool(s) for s in shas),
             "missing_resolutions": shas.count(None),
-            "truncated": sum(r["B1"]["llm_meta"]["was_truncated"] for r in results),
-            "max_numbered_tokens": max(r["B1"]["llm_meta"]["evidence_tokens_fed"] for r in results),
+            "truncated": sum(r[ref_arm]["llm_meta"]["was_truncated"] for r in results),
+            "max_numbered_tokens": max(r[ref_arm]["llm_meta"]["evidence_tokens_fed"] for r in results),
         },
         "judge_calls": sum(row["judge_calls"] for result in results for row in result.values()),
-        "replayed_calls": sum(result["M2"]["replayed_calls"] for result in results),
-        "groups": summarize(results),
+        "replayed_calls": sum(result["M2"]["replayed_calls"] for result in results) if "M2" in experiment.arms else 0,
+        "groups": summarize(results, experiment.arms),
         "results": results,
     }
-    stem = args.output_dir / f"devagent_swrbench_100_{args.mode}"
+    tag = getattr(args, "tag", "") or ""
+    suffix = f"_{tag}" if tag else ""
+    stem = args.output_dir / f"devagent_swrbench_{len(cases)}{suffix}_{args.mode}" if tag else args.output_dir / f"devagent_swrbench_100_{args.mode}"
     atomic_write(
         stem.with_suffix(".json"), json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     )
@@ -525,6 +584,11 @@ def main(argv=None):
         "--source-jsonl", type=Path, help="Regenerate the frozen sample from this source first"
     )
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--stratified-limit", type=int, default=0, help="Pick balanced short/medium/long pos+clean PRs")
+    parser.add_argument("--arms", type=str, default=None, help="Comma-separated arms from B1,B2,M1,M2,MPA")
+    parser.add_argument("--review-model", type=str, default=None, help="Override reviewer LLM model")
+    parser.add_argument("--judge-model", type=str, default=None, help="Override judge LLM model")
+    parser.add_argument("--tag", type=str, default="", help="Optional output filename suffix")
     parser.add_argument("--offload-budget", type=int, default=4000)
     parser.add_argument("--cache-dir", type=Path, default=OUT / ".swrbench_cache")
     parser.add_argument("--output-dir", type=Path, default=OUT)

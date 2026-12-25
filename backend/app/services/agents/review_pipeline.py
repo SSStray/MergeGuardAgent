@@ -11,6 +11,7 @@ from typing import Any
 from app.core.tracing import record_review_span
 from app.schemas.analysis import PRReviewOutput
 from app.services.agents.review_strategy import (
+    PERSPECTIVE_INSTRUCTIONS,
     ReviewSkill,
     Scope,
     compact_evidence,
@@ -80,17 +81,17 @@ def truncate_lines_to_token_budget(
 
 
 # Strictly neutral production review prompt shared identically across all LLM evidence modes.
-PR_REVIEW_NEUTRAL_SYSTEM_PROMPT = """你是 DevAgent 代码审查与合入风险评估 Agent。
+PR_REVIEW_NEUTRAL_SYSTEM_PROMPT = """你是 MergeGuardAgent 代码审查与合入风险评估 Agent。
 请严格仅依据输入中实际展示的代码 Diff 行、CI 日志行及已回读的仓库上下文，评估本次 PR 是否存在真实、可触发的合入阻断缺陷（P1/P2）。
 评判准则：
-1. 阻断条件（存在任一项确凿证据即应给出 "修改后合入"、"暂缓" 或 "拒绝"，并将 blocking_issues 填实）：
-   - P1：真实安全/鉴权/越权漏洞（注入、鉴权绕过、不安全反序列化、路径穿越、命令/代码执行、明文泄露或硬编码真实凭据、跨租户数据泄露、弱校验放行等）、破坏性 API/Schema/数据库迁移变更（删表删列删约束、无默认值非空列、删除或破坏性修改对外路由/字段/枚举），或 CI 日志中存在真实的编译/测试/构建/权限/OOM 失败退出。
-   - P2：明确且可触发的业务逻辑/并发/可靠性缺陷（吞没关键异常、失败开放、状态机缺失致重复外部执行、共享非线程安全状态、资源泄露、无界查询 OOM、空指针/越界缺陷、非幂等重试等）。
-2. 放行条件（无真实阻断缺陷时给出 "建议合入" 且 blocking_issues 为空数组 []）：
-   - 仅依据你实际看到的代码/日志判断，不要因为文件名敏感或部分内容被截断而凭空猜测缺陷；
-   - 区分真实缺陷与正常防御代码、注释文档、参数化查询、安全加固、单测 Mock 数据或通过的负向测试用例日志。
+1. 阻断条件（存在任一项确凿可触发证据即应给出 "修改后合入"、"暂缓" 或 "拒绝"，并将 blocking_issues 填实）：
+   - P1：确凿可触发的严重功能逻辑错误或错误计算/错误返回值/崩溃/数据损坏；真实安全/鉴权/越权漏洞（注入、鉴权绕过、不安全反序列化、路径穿越、命令/代码执行、明文泄露或硬编码真实凭据、跨租户数据泄露、弱校验放行等）；破坏性公开 API/Schema/数据库迁移变更（删表删列删约束、无默认值非空列、破坏性修改对外路由/签名/默认值/字段/枚举）；或 CI 日志中存在真实的编译/测试/构建/权限/OOM 失败退出。
+   - P2：明确且可在变更代码路径中触发的逻辑/边界/可靠性缺陷（条件或布尔反转、off-by-one 越界、None/空集合/零值/NaN/类型或维度处理错误、参数遗漏或透传错误、兄弟分支或调用点遗漏同步修改、原地意外修改入参、吞没关键异常或抛出错误异常类型、失败开放、状态机缺失致重复外部执行、共享非线程安全状态、资源泄露、无界查询 OOM、非幂等重试等）。
+2. 放行条件（无真实可触发阻断缺陷时给出 "建议合入" 且 blocking_issues 为空数组 []）：
+   - 仅依据你实际看到的代码/日志做具体推演，绝不因为文件名敏感、部分内容被截断或缺乏假设性防御检查而凭空猜测缺陷；
+   - 区分真实缺陷与正常防御代码、注释文档、参数化查询、安全加固、单测 Mock 数据、纯风格/命名改进（应归为 P3）或已通过的负向测试用例日志。
 3. 证据约束：
-   - 每条 P1/P2 finding 的 evidence 必须引用输入中真实出现的文件名与精确行号（如 `path/to/file.py:240`）或日志行号（如 `ci_log:512`）。
+   - 每条 P1/P2 finding 的 evidence 必须同时包含输入中真实出现的文件名与精确行号（如 `path/to/file.py:240`）或日志行号（如 `ci_log:512`），以及**可触发该缺陷的具体输入条件或失败机制**。
    - files_need_attention 只能包含本次 PR 真实变更的文件名，严禁虚构路径。
 
 请严格输出单个合法 JSON 对象，字段如下：
@@ -133,7 +134,7 @@ PR_OFFLOAD_TOOL_SYSTEM_PROMPT = PR_REVIEW_NEUTRAL_SYSTEM_PROMPT + """
 }"""
 
 
-_AUDIT_INSTRUCTIONS = """你是 DevAgent 的独立 ReviewerAgent（跨源证据核查与误报复审器）。
+_AUDIT_INSTRUCTIONS = """你是 MergeGuardAgent 的独立 ReviewerAgent（跨源证据核查与误报复审器）。
 输入包含：
 - pr_meta：PR 元数据与变更文件列表
 - candidate_report：上游审查 Agent 生成的候选报告
@@ -345,6 +346,7 @@ class CodeReviewPipeline:
         profiles = {
             "full_context_single": ("full_context", "off"),
             "file_map_reduce": ("full_context", "off"),
+            "multi_perspective_agg": ("full_context", "off"),
             "offload_conditional_reviewer": ("offload_llm_readback", "conditional"),
             "single_call_trunc": ("head_trunc", "off"),
             "fixed_multi_agent": ("offload_llm_readback", "always"),
@@ -1224,26 +1226,52 @@ class CodeReviewPipeline:
                 inspected_ci.append({"start_line": 1, "end_line": end, "anchor": f"ci_log:1-{end}",
                                      "content": view["ci_log"]["logs"]})
             if scopes:
+                is_mpa = mode == "multi_perspective_agg"
+
                 async def review_files(scope: Scope):
-                    return await self._call_llm_bounded(
-                        prompt, {"pr_meta": self._build_pr_meta(pr_payload, scope.restrict(diff_artifact)),
-                                 "files_diff": [by_name[n] for n in scope.names]},
-                        llm_semaphore=llm_semaphore,
-                    )
+                    worker_payload: dict[str, Any] = {
+                        "pr_meta": self._build_pr_meta(pr_payload, scope.restrict(diff_artifact)),
+                        "files_diff": [by_name[n] for n in scope.names],
+                    }
+                    if is_mpa:
+                        worker_payload["reviewer_role"] = scope.role
+                        worker_payload["perspective_focus"] = PERSPECTIVE_INSTRUCTIONS[scope.role]
+                        if scope.ci and view.get("ci_log") is not None:
+                            worker_payload["ci_log"] = view["ci_log"]
+                    return await self._call_llm_bounded(prompt, worker_payload, llm_semaphore=llm_semaphore)
 
                 results = await asyncio.gather(*(review_files(scope) for scope in scopes))
                 packets = []
                 for scope, (report, meta) in zip(scopes, results):
                     all_metas.append(meta)
-                    packets.append({"files": list(scope.names), "report": report})
+                    packet: dict[str, Any] = {"files": list(scope.names), "report": report}
+                    if is_mpa:
+                        packet["role"] = scope.role
+                    packets.append(packet)
                     dag_trace.append({"stage": scope.role, "files": list(scope.names),
                                       "status": "completed" if report else "failed"})
                 # The lead sees original source for cross-file reasoning and citation checks.
-                payload.update(
-                    task="Act as lead synthesizer. Verify and deduplicate file reviews against the numbered "
-                         "diff, reconcile cross-file interactions and return one unified PRReviewOutput.",
-                    file_reviews=packets,
-                )
+                if is_mpa:
+                    payload.update(
+                        task=(
+                            "Act as Multi-Perspective Verification Aggregator. Independently verify every candidate "
+                            "finding in perspective_reviews against the exact numbered diff lines above. "
+                            "1) Prioritize concrete defects corroborated by multiple perspectives or clearly "
+                            "reproducible from the diff lines. "
+                            "2) For every single-perspective finding, trace the exact code lines and KEEP it as P1/P2 "
+                            "ONLY if a concrete failing input, logic error, or contract break is directly evidenced; "
+                            "DROP or downgrade to P3 any speculative, stylistic, or already-handled nitpick. "
+                            "3) Deduplicate overlapping findings, preserve exact filename:line citations with concrete "
+                            "triggers, and return '建议合入' with blocking_issues=[] if no verified P1/P2 defect remains."
+                        ),
+                        perspective_reviews=packets,
+                    )
+                else:
+                    payload.update(
+                        task="Act as lead synthesizer. Verify and deduplicate file reviews against the numbered "
+                             "diff, reconcile cross-file interactions and return one unified PRReviewOutput.",
+                        file_reviews=packets,
+                    )
             primary_raw, meta = await self._call_llm_bounded(prompt, payload, llm_semaphore=llm_semaphore)
             all_metas.append(meta)
             if scopes:

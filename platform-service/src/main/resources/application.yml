@@ -6,8 +6,8 @@ spring:
     connection-timeout: 2s
     listener:
       simple:
-        auto-startup: ${DEVAGENT_RABBITMQ_AUTO_STARTUP:false}
-        concurrency: ${DEVAGENT_RABBITMQ_CONCURRENCY:2}
+        auto-startup: ${MERGEGUARD_RABBITMQ_AUTO_STARTUP:${DEVAGENT_RABBITMQ_AUTO_STARTUP:false}}
+        concurrency: ${MERGEGUARD_RABBITMQ_CONCURRENCY:${DEVAGENT_RABBITMQ_CONCURRENCY:2}}
         prefetch: 1
         default-requeue-rejected: false
   data:
@@ -17,9 +17,9 @@ spring:
       repositories:
         enabled: false
   application:
-    name: devagent-platform
+    name: mergeguard-platform
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:devagent_platform;MODE=PostgreSQL;DB_CLOSE_DELAY=-1}
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:mergeguard_platform;MODE=PostgreSQL;DB_CLOSE_DELAY=-1}
     username: ${SPRING_DATASOURCE_USERNAME:sa}
     password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.h2.Driver}
@@ -30,15 +30,15 @@ spring:
 
 devagent:
   security:
-    jwt-secret: ${DEVAGENT_JWT_SECRET:}
-    jwt-expiration-seconds: ${DEVAGENT_JWT_EXPIRATION_SECONDS:86400}
-    strict-secrets: ${DEVAGENT_STRICT_SECRETS:false}
+    jwt-secret: ${MERGEGUARD_JWT_SECRET:${DEVAGENT_JWT_SECRET:}}
+    jwt-expiration-seconds: ${MERGEGUARD_JWT_EXPIRATION_SECONDS:${DEVAGENT_JWT_EXPIRATION_SECONDS:86400}}
+    strict-secrets: ${MERGEGUARD_STRICT_SECRETS:${DEVAGENT_STRICT_SECRETS:false}}
   agent-engine:
-    base-url: ${DEVAGENT_ENGINE_BASE_URL:http://127.0.0.1:8000}
-    internal-token: ${DEVAGENT_INTERNAL_SERVICE_TOKEN:}
+    base-url: ${MERGEGUARD_ENGINE_BASE_URL:${DEVAGENT_ENGINE_BASE_URL:http://127.0.0.1:8000}}
+    internal-token: ${MERGEGUARD_INTERNAL_SERVICE_TOKEN:${DEVAGENT_INTERNAL_SERVICE_TOKEN:}}
   github:
-    api-base-url: ${DEVAGENT_GITHUB_API_BASE_URL:https://api.github.com}
-    write-token: ${DEVAGENT_GITHUB_WRITE_TOKEN:}
+    api-base-url: ${MERGEGUARD_GITHUB_API_BASE_URL:${DEVAGENT_GITHUB_API_BASE_URL:https://api.github.com}}
+    write-token: ${MERGEGUARD_GITHUB_WRITE_TOKEN:${DEVAGENT_GITHUB_WRITE_TOKEN:}}
   queue:
     workers: 2
     max-global-inflight: 4
@@ -46,16 +46,16 @@ devagent:
     poll-ms: 250
     max-attempts: 4
     retry-base-ms: 1000
-    transport: ${DEVAGENT_QUEUE_TRANSPORT:postgres}
-    reconcile-ms: ${DEVAGENT_QUEUE_RECONCILE_MS:10000}
-    exchange: ${DEVAGENT_RABBITMQ_EXCHANGE:devagent.review.exchange}
-    routing-key: ${DEVAGENT_RABBITMQ_ROUTING_KEY:review.job.dispatch}
-    queue-name: ${DEVAGENT_RABBITMQ_QUEUE:devagent.review.jobs}
-    dlx-exchange: ${DEVAGENT_RABBITMQ_DLX:devagent.review.dlx}
-    dlq-name: ${DEVAGENT_RABBITMQ_DLQ:devagent.review.jobs.dlq}
+    transport: ${MERGEGUARD_QUEUE_TRANSPORT:${DEVAGENT_QUEUE_TRANSPORT:postgres}}
+    reconcile-ms: ${MERGEGUARD_QUEUE_RECONCILE_MS:${DEVAGENT_QUEUE_RECONCILE_MS:10000}}
+    exchange: ${MERGEGUARD_RABBITMQ_EXCHANGE:${DEVAGENT_RABBITMQ_EXCHANGE:mergeguard.review.exchange}}
+    routing-key: ${MERGEGUARD_RABBITMQ_ROUTING_KEY:${DEVAGENT_RABBITMQ_ROUTING_KEY:review.job.dispatch}}
+    queue-name: ${MERGEGUARD_RABBITMQ_QUEUE:${DEVAGENT_RABBITMQ_QUEUE:mergeguard.review.jobs}}
+    dlx-exchange: ${MERGEGUARD_RABBITMQ_DLX:${DEVAGENT_RABBITMQ_DLX:mergeguard.review.dlx}}
+    dlq-name: ${MERGEGUARD_RABBITMQ_DLQ:${DEVAGENT_RABBITMQ_DLQ:mergeguard.review.jobs.dlq}}
   redis:
-    enabled: ${DEVAGENT_REDIS_ENABLED:false}
-    rate-limit-per-minute: ${DEVAGENT_REDIS_RATE_LIMIT_PER_MINUTE:60}
+    enabled: ${MERGEGUARD_REDIS_ENABLED:${DEVAGENT_REDIS_ENABLED:false}}
+    rate-limit-per-minute: ${MERGEGUARD_REDIS_RATE_LIMIT_PER_MINUTE:${DEVAGENT_REDIS_RATE_LIMIT_PER_MINUTE:60}}
 
 # Both accelerators are optional. PostgreSQL remains the readiness dependency.
 management:

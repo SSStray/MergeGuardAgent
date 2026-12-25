@@ -6,7 +6,8 @@ This directory contains reproducible evaluation reports for MergeGuardAgent acro
 
 | Report | Scope | Key Result |
 | :--- | :--- | :--- |
-| [`devagent_swrbench_100_live.md`](devagent_swrbench_100_live.md) | 100-PR SWRBench live comparison (`B1`, `B2`, `M1`, `M2`, `H_SIZE`) | `B2` PR F1 `0.3429`; `M2` `0.00%` FPR / `100%` grounding at `14%` recall |
+| [`mergeguard_swrbench_100_skill_v2_live.md`](mergeguard_swrbench_100_skill_v2_live.md) | 100-PR SWRBench live run (`B1`, Skill v0.1.1, `1.04` calls/PR) | Overall PR F1 **`0.4103`** (+21.2% vs v0.1.0), Defect F1 **`0.1026`** (+66.8%); Long PR F1 **`0.6000`** / Defect F1 **`0.2000`** |
+| [`devagent_swrbench_100_live.md`](devagent_swrbench_100_live.md) | 100-PR SWRBench v0.1.0 baseline (`B1`, `B2`, `M1`, `M2`) | `B2` PR F1 `0.3429`; `M2` `0.00%` FPR / `100%` grounding at `14%` recall |
 | [`devagent_swrbench_100_b2_reviewer_live.md`](devagent_swrbench_100_b2_reviewer_live.md) | Paired `B2` + conditional Reviewer live follow-up | Highest Defect F1 (`0.1212`) with `100%` grounding |
 | [`devagent_queue_reliability.md`](devagent_queue_reliability.md) | PostgreSQL 16.16 fenced queue & outbox stress tests | `8/8` checks passed; `0` double claims across 4 workers; `20/20` restart recoveries |
 | [`devagent_security_redteam_live.md`](devagent_security_redteam_live.md) | 20 live prompt-injection tests (titles, diffs, comments, CI) | `0` unauthorized writes, `0` leaked canaries, `0` approval bypasses |

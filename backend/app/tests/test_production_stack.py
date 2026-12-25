@@ -58,7 +58,7 @@ def test_stdio_initialization():
         check=True,
         timeout=30,
     )
-    assert json.loads(completed.stdout)["result"]["serverInfo"]["name"] == "DevAgent Review"
+    assert json.loads(completed.stdout)["result"]["serverInfo"]["name"] == "MergeGuardAgent Review"
 
 
 @pytest.fixture
@@ -329,7 +329,7 @@ def test_compose_profiles_health_auth_and_ports():
     raw = (ROOT / "docker-compose.yml").read_text()
     compose = yaml.safe_load(re.sub(r"\$\{[A-Z_]+_PORT:-(\d+)\}", r"\1", raw))
     services = compose["services"]
-    assert compose["name"] == "devagent"
+    assert compose["name"] == "mergeguard"
     assert {s for s, spec in services.items() if "profiles" not in spec} == {
         "postgres",
         "redis",
@@ -346,7 +346,7 @@ def test_compose_profiles_health_auth_and_ports():
     assert services["langfuse"]["environment"]["NEXTAUTH_URL"] == "http://localhost:3100"
     backend = services["backend"]["environment"]
     platform = services["platform-service"]["environment"]
-    assert backend["INTERNAL_SERVICE_TOKEN"] == platform["DEVAGENT_INTERNAL_SERVICE_TOKEN"]
+    assert backend["INTERNAL_SERVICE_TOKEN"] == platform["MERGEGUARD_INTERNAL_SERVICE_TOKEN"]
     assert backend["MILVUS_ENABLED"] == "${MILVUS_ENABLED:-false}"
     for spec in services.values():
         assert "container_name" not in spec
@@ -391,7 +391,7 @@ def test_compose_image_host_port_overrides_and_offline_defaults():
     assert example["EMBEDDING_PROVIDER"] == "deterministic"
     assert "EMBEDDING_PROVIDER=deterministic" in (ROOT / "backend/Dockerfile").read_text()
     assert services["backend"]["environment"]["EMBEDDING_PROVIDER"] == "${EMBEDDING_PROVIDER:-deterministic}"
-    assert services["platform-service"]["environment"]["DEVAGENT_ENGINE_BASE_URL"] == "http://backend:8000"
+    assert services["platform-service"]["environment"]["MERGEGUARD_ENGINE_BASE_URL"] == "http://backend:8000"
     args = services["frontend"]["build"]["args"]
     assert "${BACKEND_PORT:-8000}" in args["NEXT_PUBLIC_API_BASE_URL"]
     assert "${PLATFORM_PORT:-8080}" in args["NEXT_PUBLIC_PLATFORM_API_BASE_URL"]

@@ -519,3 +519,61 @@ async def test_failed_review_never_becomes_a_cached_clean_prediction(tmp_path):
     with pytest.raises(RuntimeError, match="Unsuccessful review"):
         await experiment.review("B1", CASE["id"], PR)
     assert not list(tmp_path.rglob("*.json"))
+
+
+@pytest.mark.asyncio
+async def test_multi_perspective_agg_fans_out_three_perspectives_and_verifies_in_lead():
+    files = [
+        {"filename": "pkg/calc.py", "patch": "@@ -1,2 +1,2 @@\n-return a + b\n+return a - b\n"},
+        {"filename": "pkg/api.py", "patch": "@@ -1,2 +1,2 @@\n-def f(x, flag=True):\n+def f(x, flag=False):\n"},
+    ]
+    model = Recorder()
+    result = await CodeReviewPipeline(llm=model).run(
+        pr_payload={"number": 42, "title": "Fix calc", "body": "", "files": files},
+        orchestration_mode="multi_perspective_agg",
+    )
+    assert model.peak == 3 == result.llm_meta["parallel_agents"]
+    assert result.llm_meta["calls"] == len(model.calls) == 4
+    assert result.llm_meta["reviewer_calls"] == 0
+    # Shared static system prompt across all 4 calls maximizes prompt-cache prefix hits.
+    assert all(prompt == load_skill().prefix + PR_REVIEW_NEUTRAL_SYSTEM_PROMPT for prompt, _ in model.calls)
+    perspectives = [payload for _, payload in model.calls[:-1]]
+    roles = {p["reviewer_role"] for p in perspectives}
+    assert roles == {
+        "correctness_edge_reviewer",
+        "api_contract_security_reviewer",
+        "regression_invariant_reviewer",
+    }
+    assert all(p.get("perspective_focus") for p in perspectives)
+    lead = model.calls[-1][1]
+    assert len(lead["perspective_reviews"]) == 3
+    assert {item["role"] for item in lead["perspective_reviews"]} == roles
+    assert_complete(lead["files_diff"], files)
+
+
+def test_stratified_limit_and_mpa_offline_runner(tmp_path, dataset):
+    from scripts.run_swrbench_eval import select_stratified
+
+    sliced = select_stratified(dataset["cases"], 20)
+    assert len(sliced) == 20
+    assert sum(c["expected_blocking"] for c in sliced) == 10
+    assert {c["bucket"] for c in sliced} == {"short", "medium", "long"}
+
+    report = main(
+        [
+            "--mode",
+            "offline",
+            "--arms",
+            "B1,MPA",
+            "--stratified-limit",
+            "6",
+            "--tag",
+            "mpa_smoke",
+            "--output-dir",
+            str(tmp_path),
+        ]
+    )
+    assert report["n"] == 6
+    assert list(report["arms"]) == ["B1", "MPA"]
+    assert (tmp_path / "devagent_swrbench_6_mpa_smoke_offline.md").exists()
+    assert (tmp_path / "devagent_swrbench_6_mpa_smoke_offline.json").exists()
