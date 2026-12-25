@@ -393,8 +393,11 @@ def test_compose_image_host_port_overrides_and_offline_defaults():
     assert services["backend"]["environment"]["EMBEDDING_PROVIDER"] == "${EMBEDDING_PROVIDER:-deterministic}"
     assert services["platform-service"]["environment"]["MERGEGUARD_ENGINE_BASE_URL"] == "http://backend:8000"
     args = services["frontend"]["build"]["args"]
-    assert "${BACKEND_PORT:-8000}" in args["NEXT_PUBLIC_API_BASE_URL"]
-    assert "${PLATFORM_PORT:-8080}" in args["NEXT_PUBLIC_PLATFORM_API_BASE_URL"]
+    assert args["NEXT_PUBLIC_API_BASE_URL"] == "${NEXT_PUBLIC_API_BASE_URL:-}"
+    assert args["NEXT_PUBLIC_PLATFORM_API_BASE_URL"] == "${NEXT_PUBLIC_PLATFORM_API_BASE_URL:-}"
+    frontend_env = services["frontend"]["environment"]
+    assert frontend_env["INTERNAL_API_BASE_URL"] == "http://backend:8000"
+    assert frontend_env["INTERNAL_PLATFORM_API_BASE_URL"] == "http://platform-service:8080"
 
 
 def test_litellm_proxy_has_separate_client_and_upstream_credentials():

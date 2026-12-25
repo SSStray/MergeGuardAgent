@@ -53,6 +53,7 @@ export default function ReposPage() {
   const [token, setToken] = useState("");
   const [result, setResult] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const [webhookBase, setWebhookBase] = useState<string>(API_BASE_URL);
 
   const selectedProvider = providers.find((item) => item.value === provider) ?? providers[0];
   const supportsRealConnect = provider === "github" || provider === "github_compatible";
@@ -65,6 +66,9 @@ export default function ReposPage() {
 
   useEffect(() => {
     refreshRepos().catch(() => setRepos([]));
+    if (!API_BASE_URL && typeof window !== "undefined") {
+      setWebhookBase(window.location.origin);
+    }
   }, [refreshRepos]);
 
   async function syncRepo(repoId: string) {
@@ -198,7 +202,7 @@ export default function ReposPage() {
                       className="mt-2 w-full rounded-md border border-line bg-white px-3 py-2 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                       value={owner}
                       onChange={(event) => setOwner(event.target.value)}
-                      placeholder="296569015"
+                      placeholder="acme-org"
                     />
                   </label>
 
@@ -208,7 +212,7 @@ export default function ReposPage() {
                       className="mt-2 w-full rounded-md border border-line bg-white px-3 py-2 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                       value={repo}
                       onChange={(event) => setRepo(event.target.value)}
-                      placeholder="clowder-ai"
+                      placeholder="payments-service"
                     />
                   </label>
                 </>
@@ -348,7 +352,7 @@ export default function ReposPage() {
           </div>
           <div className="rounded-md bg-panel p-3">
             <div className="font-medium text-ink">Webhook 实时触发</div>
-            <p className="mt-1 break-all">GitHub Webhook URL：{API_BASE_URL}/api/webhooks/github</p>
+            <p className="mt-1 break-all">GitHub Webhook URL：{webhookBase}/api/webhooks/github</p>
           </div>
           <div className="rounded-md bg-panel p-3">
             <div className="font-medium text-ink">定时同步兜底</div>

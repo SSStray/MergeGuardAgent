@@ -2469,17 +2469,17 @@ export default function DashboardPage() {
 
   return (
     <div
-      className="relative grid h-[calc(100vh-24px)] min-h-0 overflow-hidden rounded-lg border border-line bg-white/80 shadow-sm"
+      className="relative grid h-[calc(100vh-96px)] min-h-[620px] overflow-hidden rounded-xl border border-line bg-white shadow-[0_1px_3px_rgba(20,20,19,0.05)]"
       style={{ gridTemplateColumns: `${isSidebarCollapsed ? "56px" : "300px"} minmax(0,1fr)`, transition: "grid-template-columns 260ms ease" }}
     >
-      <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden border-r border-line bg-[#fbf7f2] transition-all duration-300">
+      <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden border-r border-line bg-[#F6F6F3] transition-all duration-300">
         <div className={`border-b border-line ${isSidebarCollapsed ? "p-2" : "p-4"}`}>
           <div className={`flex items-center ${isSidebarCollapsed ? "flex-col gap-3" : "gap-3"}`}>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent text-sm font-bold text-white">DF</div>
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent font-mono text-xs font-semibold tracking-tight text-white">MG</div>
             {!isSidebarCollapsed && (
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-semibold text-ink">MergeGuardAgent</div>
-                <div className="truncate text-xs text-slate-500">研发团队 PR / Issue 智能协作 Agent</div>
+                <div className="text-[13.5px] font-semibold tracking-[-0.015em] text-ink">MergeGuardAgent</div>
+                <div className="truncate text-[11.5px] text-stone-500">PR 审查与合入风险治理</div>
               </div>
             )}
             <button
@@ -2616,7 +2616,7 @@ export default function DashboardPage() {
       </aside>
 
       <section
-        className="grid min-h-0 min-w-0 bg-[#fffaf6]"
+        className="grid min-h-0 min-w-0 bg-[#FAFAFA]"
         style={{ gridTemplateColumns: `minmax(460px,1fr) 8px ${workspaceWidth}px`, gridTemplateRows: "auto minmax(0,1fr)" }}
       >
         <section className="col-start-1 row-start-1 shrink-0 border-b border-line bg-white/90 px-4 py-2">
@@ -2630,13 +2630,13 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-3">
-              <div className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">Production Workspace</div>
+              <div className="rounded border border-line bg-panel px-2 py-0.5 font-mono text-[11px] font-medium text-stone-600">WORKSPACE</div>
               <button onClick={openAddProject} className="text-xs text-accent hover:underline">
                 管理项目
               </button>
             </div>
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+          <div className="mt-2.5 grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-6">
             <MetricCard icon={ListTodo} label="待处理 Issue" value={openIssues.length} />
             <MetricCard icon={GitPullRequest} label="待 Review PR" value={openPrs.length} />
             <MetricCard icon={CheckCircle2} label="已处理 Issue" value={handledIssues.length} />
@@ -2648,7 +2648,7 @@ export default function DashboardPage() {
 
         <div className="col-start-2 row-span-2 row-start-1 cursor-col-resize border-x border-line bg-slate-100 transition hover:bg-teal-100" onMouseDown={startResize} title="拖拽调整 Workspace 宽度" />
 
-        <aside className="col-start-3 row-span-2 row-start-1 flex min-h-0 min-w-0 flex-col bg-[#fffaf6]">
+        <aside className="col-start-3 row-span-2 row-start-1 flex min-h-0 min-w-0 flex-col bg-[#FAFAFA]">
           <div className="border-b border-line bg-white/80 px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-semibold text-ink">Workspace</h2>
@@ -2668,7 +2668,7 @@ export default function DashboardPage() {
                 </button>
               </div>
             </div>
-            <div className="mt-3 flex gap-1 overflow-x-auto">
+            <div className="mt-3 flex flex-wrap gap-1">
               {workspaceTabs.map((tab) => (
                 <button
                   key={tab}
@@ -2679,7 +2679,7 @@ export default function DashboardPage() {
                     }
                     setWorkspaceTab(tab);
                   }}
-                  className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                  className={`shrink-0 rounded-md px-2.5 py-1 text-[12px] font-medium transition ${
                     workspaceTab === tab ? "bg-accent text-white" : "bg-panel text-slate-600 hover:bg-teal-50"
                   }`}
                 >
@@ -2867,7 +2867,7 @@ export default function DashboardPage() {
           </div>
         </aside>
 
-          <section className="flex min-h-0 min-w-0 flex-col bg-[#fffaf6]">
+          <section className="flex min-h-0 min-w-0 flex-col bg-[#FAFAFA]">
             <div ref={chatScrollRef} className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
               <div className="flex w-full flex-col gap-4">
                 {messages.map((item) => {
@@ -2879,7 +2879,7 @@ export default function DashboardPage() {
                     <div key={item.id} className={`flex ${item.role === "user" ? "justify-end" : "justify-start"}`}>
                       <div
                         className={`${isWelcome ? "w-full max-w-none rounded-md" : "max-w-[80%] rounded-2xl"} px-4 py-3 text-sm leading-7 shadow-sm ${
-                          item.role === "user" ? "bg-[#ffd9ca] text-slate-800" : "border border-line bg-white text-slate-700"
+                          item.role === "user" ? "bg-stone-900 text-white" : "border border-line bg-white text-slate-700"
                         }`}
                       >
                         {item.role === "assistant" ? (
@@ -3759,7 +3759,7 @@ function IssueAnalysisOverlay({
                 <div className="mt-3 space-y-2">
                   {(analysis.evidence ?? []).length === 0 && <div className="text-sm text-slate-500">暂无可用证据。</div>}
                   {(analysis.evidence ?? []).map((item, index) => (
-                    <div key={`${item.source_type}-${item.reference ?? "ref"}-${index}`} className="rounded-md bg-[#fbf7f2] p-3 text-sm leading-6 text-slate-700">
+                    <div key={`${item.source_type}-${item.reference ?? "ref"}-${index}`} className="rounded-md bg-[#F6F6F3] p-3 text-sm leading-6 text-slate-700">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-white px-2 py-0.5 text-[11px] uppercase tracking-[0.08em] text-slate-500">{item.source_type}</span>
                         <span className="font-medium text-ink">{item.title}</span>
@@ -4097,7 +4097,7 @@ function AnalysisBulletList({
   const iconClass = tone === "danger" ? "text-rose-500" : tone === "warn" ? "text-amber-500" : "text-accent";
   const Icon = tone === "default" ? CheckCircle2 : AlertTriangle;
   return (
-    <div className="rounded-md bg-[#fbf7f2] p-3">
+    <div className="rounded-md bg-[#F6F6F3] p-3">
       {title && <div className="text-xs font-semibold text-slate-500">{title}</div>}
       {items.length === 0 ? (
         <div className={`${title ? "mt-2" : ""} text-sm text-slate-500`}>{emptyLabel}</div>
@@ -4163,9 +4163,9 @@ function AddProjectOverlay({
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-project-title"
-        className="flex max-h-[calc(100%-24px)] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-line bg-[#eef9fb] shadow-2xl"
+        className="flex max-h-[calc(100%-24px)] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-line bg-white shadow-2xl"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-teal-100 bg-[#eef9fb] px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-teal-100 bg-white px-5 py-4">
           <div className="min-w-0">
             <div className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Add Project</div>
             <h2 id="add-project-title" className="mt-1 text-xl font-semibold text-ink">
@@ -4325,7 +4325,7 @@ function AddProjectOverlay({
 
           <section className="rounded-md border border-line bg-white p-4 shadow-sm">
             <h3 className="text-sm font-semibold text-ink">识别结果</h3>
-            <div className="mt-3 rounded-md bg-[#fbf7f2] p-3 text-sm leading-7 text-slate-600">
+            <div className="mt-3 rounded-md bg-[#F6F6F3] p-3 text-sm leading-7 text-slate-600">
               {source === "remote" ? (
                 <>
                   <div>
@@ -4368,12 +4368,12 @@ function AddProjectOverlay({
 
 function MetricCard({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number }) {
   return (
-    <div className="rounded-md border border-line bg-white px-3 py-2">
-      <div className="flex items-center justify-between">
-        <div className="text-xs text-slate-500">{label}</div>
-        <Icon className="h-3.5 w-3.5 text-accent" />
+    <div className="rounded-lg border border-line bg-white px-3 py-2 transition hover:border-stone-300">
+      <div className="flex items-center justify-between gap-2">
+        <div className="truncate text-[11.5px] text-stone-500">{label}</div>
+        <Icon className="h-3.5 w-3.5 shrink-0 text-stone-400" />
       </div>
-      <div className="mt-1 text-lg font-semibold text-ink">{value}</div>
+      <div className="mt-0.5 font-mono text-[17px] font-semibold leading-6 tabular-nums tracking-tight text-ink">{value}</div>
     </div>
   );
 }
@@ -4489,7 +4489,7 @@ function CategoryGroup({
       <button type="button" onClick={onToggle} className="flex h-7 w-full items-center justify-between">
         <div className={`flex items-center gap-2 text-sm font-semibold ${color}`}>
           <span>{label}</span>
-          <span className="rounded-full bg-[#f2eee8] px-2 py-0.5 text-xs font-medium text-slate-500">{count}</span>
+          <span className="rounded-full bg-[#EFEFE9] px-2 py-0.5 text-xs font-medium text-slate-500">{count}</span>
         </div>
         <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition ${isCollapsed ? "-rotate-90" : ""}`} />
       </button>
@@ -4612,7 +4612,7 @@ function WorkspaceDetail({
           ))}
         </div>
       )}
-      <div className="mt-3 whitespace-pre-wrap rounded-md bg-[#fbf7f2] p-3 text-xs leading-6 text-slate-700">{body}</div>
+      <div className="mt-3 whitespace-pre-wrap rounded-md bg-[#F6F6F3] p-3 text-xs leading-6 text-slate-700">{body}</div>
       {pr?.files && pr.files.length > 0 && (
         <div className="mt-3 space-y-1.5">
           {pr.files.map((file) => (
@@ -4962,7 +4962,7 @@ function MemoryHubWorkspace({
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+            className={`shrink-0 rounded-md px-2.5 py-1 text-[12px] font-medium transition ${
               activeTab === tab.id ? "bg-accent text-white" : "text-slate-600 hover:bg-panel"
             }`}
           >
@@ -5168,7 +5168,7 @@ function MemoryHubWorkspace({
 
 function MemoryStatusTile({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-md border border-line bg-white px-3 py-2">
+    <div className="rounded-lg border border-line bg-white px-3.5 py-2.5 transition hover:border-stone-300">
       <div className="text-[11px] text-slate-500">{label}</div>
       <div className="mt-1 font-semibold text-ink">{value}</div>
     </div>
