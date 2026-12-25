@@ -1,0 +1,375 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1320" viewBox="0 0 1800 1320" role="img" aria-labelledby="mg-title mg-desc">
+  <title id="mg-title">MergeGuardAgent 系统架构图</title>
+  <desc id="mg-desc">MergeGuardAgent 采用读写物理隔离双平面架构：开发者与审批人经 Next.js 工作台接入 Spring Boot 控制平面，控制平面独占 JWT 鉴权、4 级仓库 RBAC、事务发件箱、防脑裂异步队列、审批闸门、PostgreSQL 权威账本以及唯一 GitHub 写回路径；FastAPI Agent 执行平面完全只读，通过无损 SQLite WAL 证据卸载、自适应混合评审流水线、声明式 Skill、FastMCP 与 LiteLLM 生成带证据行号的结构化建议草案；全链路 OpenTelemetry 与评测体系横切监控。</desc>
+  <defs>
+    <style>
+      text { font-family: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK HK', sans-serif; fill: #16273d; }
+      .h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.6px; }
+      .h1-tag { font-size: 18px; font-weight: 600; fill: #245baf; }
+      .sub { font-size: 16px; fill: #516276; }
+      .sec-title { font-size: 22px; font-weight: 700; fill: #16273d; }
+      .sec-meta { font-size: 14px; font-weight: 500; fill: #516276; }
+      .mod-title { font-size: 16px; font-weight: 700; fill: #16273d; }
+      .mod-accent { font-size: 16px; font-weight: 700; fill: #245baf; }
+      .mod-green { font-size: 16px; font-weight: 700; fill: #0f766e; }
+      .body { font-size: 14px; fill: #33465c; }
+      .small { font-size: 13px; fill: #516276; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 12.5px; fill: #33465c; }
+      .arrow-lbl { font-size: 12.5px; font-weight: 600; fill: #33465c; }
+      .arrow-lbl-blue { font-size: 12.5px; font-weight: 600; fill: #245baf; }
+      .arrow-lbl-green { font-size: 12.5px; font-weight: 600; fill: #0f766e; }
+      .badge-txt { font-size: 12px; font-weight: 600; fill: #245baf; }
+      .badge-green { font-size: 12px; font-weight: 600; fill: #0f766e; }
+      .card { fill: #ffffff; stroke: #c6d2df; stroke-width: 1.5; }
+      .card-focal { fill: #eef4fc; stroke: #94b8e6; stroke-width: 1.5; }
+      .card-write { fill: #f2fbf8; stroke: #7cc9b4; stroke-width: 1.5; }
+      .store-bar { fill: #edf2f9; }
+      .hairline { stroke: #dce4ee; stroke-width: 1.2; fill: none; }
+      .tree { stroke: #b8c7d9; stroke-width: 1.3; fill: none; }
+      .arr-solid { stroke: #33465c; stroke-width: 1.8; fill: none; }
+      .arr-blue { stroke: #245baf; stroke-width: 1.8; stroke-dasharray: 6 4; fill: none; }
+      .arr-green { stroke: #0f766e; stroke-width: 2; fill: none; }
+      .arr-dot { stroke: #8295ab; stroke-width: 1.5; stroke-dasharray: 3 4; fill: none; }
+    </style>
+
+    <marker id="m-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#33465c"/>
+    </marker>
+    <marker id="m-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#245baf"/>
+    </marker>
+    <marker id="m-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0f766e"/>
+    </marker>
+    <marker id="m-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8295ab"/>
+    </marker>
+
+    <!-- Minimal duotone icons (28x28 viewBox) -->
+    <symbol id="ic-users" viewBox="0 0 28 28">
+      <circle cx="11" cy="10" r="4" fill="#dce8f8" stroke="#245baf" stroke-width="1.8"/>
+      <path d="M4.5 22c0-3.4 2.9-5.8 6.5-5.8s6.5 2.4 6.5 5.8" fill="none" stroke="#245baf" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="19.5" cy="11" r="3" fill="none" stroke="#516276" stroke-width="1.6"/>
+      <path d="M18.5 16.5c2.6.4 4.8 2.2 4.8 5" fill="none" stroke="#516276" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-browser" viewBox="0 0 28 28">
+      <rect x="3" y="5" width="22" height="18" rx="3" fill="#dce8f8" stroke="#245baf" stroke-width="1.8"/>
+      <line x1="3" y1="10.5" x2="25" y2="10.5" stroke="#245baf" stroke-width="1.6"/>
+      <circle cx="7" cy="7.8" r="1" fill="#245baf"/>
+      <circle cx="10.5" cy="7.8" r="1" fill="#245baf"/>
+    </symbol>
+    <symbol id="ic-github" viewBox="0 0 28 28">
+      <circle cx="14" cy="14" r="10.5" fill="#d9f4eb" stroke="#0f766e" stroke-width="1.8"/>
+      <path d="M11 21v-2.6c-2.6.6-3.2-1.2-3.2-1.2-.4-1.1-1-1.4-1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.8.8.1-.6.3-1.1.6-1.3-2.1-.2-4.3-1-4.3-4.6 0-1 .4-1.9 1-2.5-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.6 1 1.5 1 2.5 0 3.6-2.2 4.4-4.3 4.6.4.3.7.9.7 1.8V21" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-shield" viewBox="0 0 28 28">
+      <path d="M14 3.5l8.5 3.4v6.6c0 5.4-3.6 9.6-8.5 11.2-4.9-1.6-8.5-5.8-8.5-11.2V6.9L14 3.5z" fill="#dce8f8" stroke="#245baf" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M10.5 14l2.4 2.4 4.8-5" fill="none" stroke="#245baf" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-cpu" viewBox="0 0 28 28">
+      <rect x="7" y="7" width="14" height="14" rx="2.5" fill="#dce8f8" stroke="#245baf" stroke-width="1.8"/>
+      <rect x="11" y="11" width="6" height="6" rx="1" fill="#245baf"/>
+      <path d="M11 3v4M17 3v4M11 21v4M17 21v4M3 11h4M3 17h4M21 11h4M21 17h4" stroke="#245baf" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-queue" viewBox="0 0 28 28">
+      <rect x="4" y="6" width="20" height="4.5" rx="1.5" fill="#dce8f8" stroke="#245baf" stroke-width="1.6"/>
+      <rect x="4" y="12" width="20" height="4.5" rx="1.5" fill="#ffffff" stroke="#245baf" stroke-width="1.6"/>
+      <rect x="4" y="18" width="20" height="4.5" rx="1.5" fill="#ffffff" stroke="#516276" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="ic-db" viewBox="0 0 28 28">
+      <ellipse cx="14" cy="7.5" rx="8.5" ry="3.2" fill="#dce8f8" stroke="#245baf" stroke-width="1.7"/>
+      <path d="M5.5 7.5v13c0 1.8 3.8 3.2 8.5 3.2s8.5-1.4 8.5-3.2v-13" fill="none" stroke="#245baf" stroke-width="1.7"/>
+      <path d="M5.5 14c0 1.8 3.8 3.2 8.5 3.2s8.5-1.4 8.5-3.2" fill="none" stroke="#245baf" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="ic-spark" viewBox="0 0 28 28">
+      <path d="M14 4l2.4 7.6L24 14l-7.6 2.4L14 24l-2.4-7.6L4 14l7.6-2.4z" fill="#dce8f8" stroke="#245baf" stroke-width="1.7" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-pulse" viewBox="0 0 28 28">
+      <path d="M3 15h5l3-7 4 13 3-6h7" fill="none" stroke="#245baf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0.75" y="0.75" width="1798.5" height="1318.5" rx="16" fill="#f6f8fb" stroke="#dce4ee" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="48" y="66" class="h1">MergeGuardAgent</text>
+  <rect x="394" y="39" width="224" height="30" rx="6" fill="#e6effb"/>
+  <text x="506" y="59" class="h1-tag" text-anchor="middle">系统架构 · 读写物理隔离</text>
+  <text x="48" y="96" class="sub">Spring Boot 控制面独占 RBAC、审批闸门与唯一外部写回；Python 执行面零写凭据，专注无损证据回读与结构化 PR 风险推理</text>
+
+  <!-- Legend (top-right, aligned to x=1752) -->
+  <rect x="1268" y="34" width="484" height="72" rx="10" fill="#ffffff" stroke="#d5dfeb" stroke-width="1.2"/>
+  <line x1="1290" y1="58" x2="1332" y2="58" class="arr-solid" marker-end="url(#m-dark)"/>
+  <text x="1344" y="62" class="small">控制面调用 / 任务调度</text>
+  <line x1="1518" y1="58" x2="1560" y2="58" class="arr-green" marker-end="url(#m-green)"/>
+  <text x="1572" y="62" class="small">审批后唯一外部写回</text>
+  <line x1="1290" y1="86" x2="1332" y2="86" class="arr-blue" marker-end="url(#m-blue)"/>
+  <text x="1344" y="90" class="small">只读建议 / ActionDraft 回传</text>
+  <line x1="1518" y1="86" x2="1560" y2="86" class="arr-dot" marker-end="url(#m-gray)"/>
+  <text x="1572" y="90" class="small">基础设施 / 可选依赖</text>
+
+  <!-- ================= ROW 1: ACCESS & EXTERNAL WRITE TARGET ================= -->
+  <!-- Card 1A: Actors -->
+  <rect x="48" y="130" width="530" height="108" rx="12" class="card"/>
+  <use href="#ic-users" x="68" y="148" width="28" height="28"/>
+  <text x="106" y="168" class="mod-title">开发者 / 仓库维护者</text>
+  <text x="106" y="191" class="small">发起 PR 评审 · 查阅行级证据</text>
+  <text x="106" y="213" class="small">无法自批自己发起的 PR（SoD 隔离）</text>
+  <line x1="358" y1="148" x2="358" y2="220" class="hairline"/>
+  <text x="376" y="168" class="mod-title">平台审批人</text>
+  <text x="376" y="191" class="small">核对 headSha 与内容哈希</text>
+  <text x="376" y="213" class="small">决定批准、驳回或取消草案</text>
+
+  <!-- Card 1B: Web UI -->
+  <rect x="630" y="130" width="558" height="108" rx="12" class="card"/>
+  <use href="#ic-browser" x="652" y="148" width="28" height="28"/>
+  <text x="690" y="168" class="sec-title" style="font-size:20px;">Next.js Web 工作台</text>
+  <rect x="896" y="148" width="64" height="24" rx="5" fill="#edf2f9"/>
+  <text x="928" y="164" class="mono" text-anchor="middle">:3000</text>
+  <text x="690" y="194" class="body">仓库与成员 RBAC 管理 · PR 风险报告与 Diff/CI 原文窗口</text>
+  <text x="690" y="216" class="small">ActionDraft 审批队列 · RAG 知识库与评测对比视图</text>
+
+  <!-- Card 1C: GitHub API -->
+  <rect x="1268" y="130" width="484" height="108" rx="12" class="card-write"/>
+  <use href="#ic-github" x="1290" y="148" width="28" height="28"/>
+  <text x="1328" y="168" class="mod-green" style="font-size:20px;">GitHub API</text>
+  <rect x="1450" y="148" width="166" height="24" rx="5" fill="#d9f4eb"/>
+  <text x="1533" y="164" class="badge-green" text-anchor="middle">唯一外部写回目标</text>
+  <text x="1328" y="194" class="body">仅接收控制面经审批后下发的 PR 评论与标签写回</text>
+  <text x="1328" y="216" class="small">默认强制 HTTPS · 支持内部主机白名单（SSRF 防护）</text>
+
+  <!-- Row 1 Arrows -->
+  <line x1="578" y1="184" x2="628" y2="184" class="arr-solid" marker-end="url(#m-dark)"/>
+  <!-- Web UI -> Control Plane -->
+  <line x1="820" y1="238" x2="820" y2="292" class="arr-solid" marker-end="url(#m-dark)"/>
+  <text x="832" y="272" class="arrow-lbl">JWT Bearer REST</text>
+  <!-- Control Plane -> GitHub API (routed cleanly in gap y=268) -->
+  <path d="M 1110 296 L 1110 266 L 1510 266 L 1510 241" class="arr-green" marker-end="url(#m-green)"/>
+  <rect x="1192" y="253" width="240" height="22" rx="4" fill="#f6f8fb"/>
+  <text x="1312" y="268" class="arrow-lbl-green" text-anchor="middle">审批通过后写回 · 幂等键 + AuditLog</text>
+
+  <!-- ================= ROW 2: SPRING BOOT CONTROL PLANE + MESSAGING ================= -->
+  <!-- Card 2A: Spring Boot Control Plane -->
+  <rect x="48" y="296" width="1140" height="352" rx="12" class="card"/>
+  <use href="#ic-shield" x="72" y="318" width="30" height="30"/>
+  <text x="112" y="338" class="sec-title">Spring Boot 3.3 控制平面</text>
+  <rect x="386" y="318" width="66" height="24" rx="5" fill="#edf2f9"/>
+  <text x="419" y="334" class="mono" text-anchor="middle">:8080</text>
+  <text x="466" y="336" class="sec-meta">Java 17 · 唯一业务事实源、权限仲裁与外部写回权威</text>
+  <line x1="72" y1="358" x2="1164" y2="358" class="hairline"/>
+
+  <!-- 3 Core Sub-pillars (divided by subtle vertical lines) -->
+  <text x="76" y="384" class="mod-title">鉴权与 4 级仓库 RBAC</text>
+  <text x="76" y="406" class="body">JWT 认证 · OWNER / MAINTAINER /</text>
+  <text x="76" y="426" class="body">DEVELOPER / VIEWER 权限矩阵</text>
+  <text x="76" y="446" class="small">严格密钥启动校验（Strict Secrets）</text>
+
+  <line x1="430" y1="370" x2="430" y2="452" class="hairline"/>
+  <text x="454" y="384" class="mod-title">事务发件箱与防脑裂队列</text>
+  <text x="454" y="406" class="body">评审记录 + Outbox Job 原子提交</text>
+  <text x="454" y="426" class="body">FOR UPDATE SKIP LOCKED 并发抢占</text>
+  <text x="454" y="446" class="small">单调 Fencing Token 拦截过期 Worker</text>
+
+  <line x1="812" y1="370" x2="812" y2="452" class="hairline"/>
+  <text x="836" y="384" class="mod-title">审批闸门与不可篡改审计</text>
+  <text x="836" y="406" class="body">绑定 headSha 与 SHA-256 contentHash</text>
+  <text x="836" y="426" class="body">新 Push 自动作废旧任务与过期草案</text>
+  <text x="836" y="446" class="small">追加写 AuditLog 记录审批与外部回执</text>
+
+  <line x1="72" y1="466" x2="1164" y2="466" class="hairline"/>
+
+  <!-- Tree branch section (2 groups) -->
+  <text x="76" y="492" class="mod-accent">异步调度与容错不变量</text>
+  <path d="M 76 502 L 76 512 L 560 512 M 76 512 L 76 520 M 252 512 L 252 520 M 434 512 L 434 520" class="tree"/>
+  <text x="76" y="538" class="mod-title" style="font-size:14px;">旧提交自动作废</text>
+  <text x="76" y="556" class="small">同一 PR 新 push 立即</text>
+  <text x="76" y="572" class="small">supersede 旧评审任务</text>
+
+  <text x="252" y="538" class="mod-title" style="font-size:14px;">在途并发上限与续租</text>
+  <text x="252" y="556" class="small">全局并发门控 + 租约</text>
+  <text x="252" y="572" class="small">心跳，崩盘后自动恢复</text>
+
+  <text x="434" y="538" class="mod-title" style="font-size:14px;">扫表兜底与死信隔离</text>
+  <text x="434" y="556" class="small">Broker 异常时 DB 补扫</text>
+  <text x="434" y="572" class="small">重试耗尽转入 DLQ</text>
+
+  <line x1="618" y1="478" x2="618" y2="574" class="hairline"/>
+
+  <text x="646" y="492" class="mod-green">受控写回与状态约束</text>
+  <path d="M 646 502 L 646 512 L 1126 512 M 646 512 L 646 520 M 838 512 L 838 520 M 1014 512 L 1014 520" class="tree"/>
+  <text x="646" y="538" class="mod-title" style="font-size:14px;">ActionDraft 状态机</text>
+  <text x="646" y="556" class="small">PENDING → APPROVED /</text>
+  <text x="646" y="572" class="small">EXPIRED_STALE / REJECTED</text>
+
+  <text x="838" y="538" class="mod-title" style="font-size:14px;">职责分离 (SoD)</text>
+  <text x="838" y="556" class="small">PR 作者禁止自批自写</text>
+  <text x="838" y="572" class="small">篡改哈希返回 HTTP 409</text>
+
+  <text x="1014" y="538" class="mod-title" style="font-size:14px;">唯一写凭据托管</text>
+  <text x="1014" y="556" class="small">仓库 Token 加密存储</text>
+  <text x="1014" y="572" class="small">绝不下发至 Python 侧</text>
+
+  <!-- Embedded Authoritative DB Bar -->
+  <rect x="72" y="586" width="1092" height="46" rx="8" class="store-bar"/>
+  <use href="#ic-db" x="86" y="595" width="26" height="26"/>
+  <text x="122" y="614" class="mod-title" style="font-size:15px;">PostgreSQL 16 + pgvector（权威事实库）</text>
+  <text x="418" y="614" class="mono" style="font-size:12px;">users · repositories · repo_memberships · review_records · review_jobs · action_drafts · audit_logs</text>
+
+  <!-- Card 2B: Messaging & Coordination -->
+  <rect x="1268" y="296" width="484" height="352" rx="12" class="card"/>
+  <use href="#ic-queue" x="1290" y="318" width="28" height="28"/>
+  <text x="1328" y="338" class="sec-title" style="font-size:20px;">异步消息与协调支撑</text>
+  <line x1="1290" y1="358" x2="1730" y2="358" class="hairline"/>
+
+  <text x="1292" y="388" class="mod-title">RabbitMQ Topic + DLQ</text>
+  <rect x="1486" y="370" width="114" height="22" rx="5" fill="#edf2f9"/>
+  <text x="1543" y="385" class="mono" text-anchor="middle">:5672 / :15672</text>
+  <text x="1292" y="414" class="body">Outbox 提交后异步推送 jobId 唤醒 Worker</text>
+  <text x="1292" y="436" class="small">仅承担低延迟通知，真实状态以 PostgreSQL 为准</text>
+  <text x="1292" y="458" class="small">超限失败消息路由至死信队列等待人工排查</text>
+
+  <line x1="1290" y1="484" x2="1730" y2="484" class="hairline"/>
+
+  <text x="1292" y="514" class="mod-title">Redis 7</text>
+  <rect x="1366" y="496" width="60" height="22" rx="5" fill="#edf2f9"/>
+  <text x="1396" y="511" class="mono" text-anchor="middle">:6379</text>
+  <text x="1292" y="540" class="body">令牌桶限流与 Worker 租约心跳续期</text>
+  <text x="1292" y="562" class="small">加速分布式并发协调；故障时不破坏账本一致性</text>
+
+  <rect x="1292" y="586" width="436" height="46" rx="8" class="store-bar"/>
+  <text x="1310" y="614" class="small"><tspan class="mod-title" style="font-size:13.5px;">可靠性验证：</tspan>PG 16.16 压测 8/8 通过 · 4 Worker 0 双重抢占</text>
+
+  <!-- Row 2 Horizontal Arrows (x=1188..1268) -->
+  <line x1="1188" y1="408" x2="1265" y2="408" class="arr-solid" marker-end="url(#m-dark)"/>
+  <text x="1228" y="398" class="arrow-lbl" text-anchor="middle">推 jobId</text>
+  <line x1="1268" y1="444" x2="1191" y2="444" class="arr-solid" marker-end="url(#m-dark)"/>
+  <text x="1228" y="462" class="arrow-lbl" text-anchor="middle">消费抢锁</text>
+  <line x1="1188" y1="538" x2="1265" y2="538" class="arr-dot" marker-start="url(#m-gray)" marker-end="url(#m-gray)"/>
+  <text x="1228" y="528" class="small" text-anchor="middle">限流/租约</text>
+
+  <!-- Vertical Boundary Arrows between Row 2 & Row 3 -->
+  <line x1="430" y1="648" x2="430" y2="704" class="arr-solid" marker-end="url(#m-dark)"/>
+  <text x="444" y="681" class="arrow-lbl">内部只读派发（X-Internal-Service-Token · 常量时间校验）</text>
+
+  <line x1="940" y1="708" x2="940" y2="652" class="arr-blue" marker-end="url(#m-blue)"/>
+  <text x="954" y="681" class="arrow-lbl-blue">行号接地发现 + 只读 ActionDraft 草案</text>
+
+  <!-- ================= ROW 3: FASTAPI AGENT EXECUTION PLANE + MODEL GATEWAY ================= -->
+  <!-- Card 3A: FastAPI Execution Plane -->
+  <rect x="48" y="708" width="1140" height="384" rx="12" class="card"/>
+  <use href="#ic-cpu" x="72" y="730" width="30" height="30"/>
+  <text x="112" y="750" class="sec-title">FastAPI Agent 执行平面</text>
+  <rect x="366" y="730" width="66" height="24" rx="5" fill="#edf2f9"/>
+  <text x="399" y="746" class="mono" text-anchor="middle">:8000</text>
+  <rect x="444" y="730" width="128" height="24" rx="5" fill="#e6effb"/>
+  <text x="508" y="746" class="badge-txt" text-anchor="middle">严格只读 · 零写凭据</text>
+  <text x="586" y="748" class="sec-meta">Python 3.11 · LangGraph · 仅输出受验证草案</text>
+  <line x1="72" y1="770" x2="1164" y2="770" class="hairline"/>
+
+  <!-- Left column: Offload & RAG -->
+  <text x="76" y="800" class="mod-title">无损卸载与 RAG 检索</text>
+  <path d="M 82 814 L 82 970 M 82 832 L 96 832 M 82 886 L 96 886 M 82 940 L 96 940" class="tree"/>
+  <text x="104" y="836" class="body" style="font-weight:600;">完整 Diff + 脱敏 CI 索引</text>
+  <text x="104" y="856" class="small">保留完整行号与 Hunk 边界</text>
+  <text x="104" y="890" class="body" style="font-weight:600;">按需窗口精读（Token 预算）</text>
+  <text x="104" y="910" class="small">拒绝有损摘要，单次 ≤ 200 行</text>
+  <text x="104" y="944" class="body" style="font-weight:600;">仓库知识库混合检索</text>
+  <text x="104" y="964" class="small">pgvector / 可选 Milvus 召回</text>
+
+  <!-- Center Focal Zone: Adaptive Hybrid Review Pipeline -->
+  <rect x="372" y="786" width="494" height="218" rx="10" class="card-focal"/>
+  <use href="#ic-spark" x="390" y="798" width="24" height="24"/>
+  <text x="422" y="816" class="mod-accent" style="font-size:17px;">自适应混合评审流水线（LangGraph）</text>
+  <text x="422" y="836" class="small">依据 Diff 长度、文件聚类与风险信号动态分配预算</text>
+
+  <line x1="392" y1="848" x2="846" y2="848" stroke="#bdd3ee" stroke-width="1"/>
+  <!-- 2x2 grid inside focal zone -->
+  <text x="396" y="874" class="mod-title" style="font-size:14.5px;">1. 策略路由与并行分析</text>
+  <text x="396" y="894" class="small">短 Diff 单轮全量 · 长 Diff 按文件</text>
+  <text x="396" y="911" class="small">Map-Reduce 或按需回读探索</text>
+
+  <text x="634" y="874" class="mod-title" style="font-size:14.5px;">2. 声明式 Skill 清单</text>
+  <text x="634" y="894" class="small">pr-review · ci-debug · issue-triage</text>
+  <text x="634" y="911" class="small">safety-draft · 版本化指令与边界</text>
+
+  <text x="396" y="946" class="mod-title" style="font-size:14.5px;">3. 条件独立 Reviewer</text>
+  <text x="396" y="966" class="small">高危阻断或低置信度时触发复核</text>
+  <text x="396" y="983" class="small">交叉核验引文覆盖率与证据缺口</text>
+
+  <text x="634" y="946" class="mod-title" style="font-size:14.5px;">4. 双层校验与局部修复</text>
+  <text x="634" y="966" class="small">Schema + 合并策略不变量约束</text>
+  <text x="634" y="983" class="small">仅修复错误字段，保留已验结论</text>
+
+  <!-- Right column: Official FastMCP -->
+  <text x="892" y="800" class="mod-title">官方 FastMCP 只读服务</text>
+  <text x="892" y="820" class="mono">stdio &amp; Streamable HTTP (/mcp)</text>
+  <path d="M 898 832 L 898 972 M 898 848 L 912 848 M 898 892 L 912 892 M 898 936 L 912 936 M 898 972 L 912 972" class="tree"/>
+  <text x="920" y="852" class="mono">read_diff_lines</text>
+  <text x="920" y="870" class="small">精确读取补丁编号行窗</text>
+  <text x="920" y="896" class="mono">read_ci_window</text>
+  <text x="920" y="914" class="small">读取脱敏 CI 失败锚点窗口</text>
+  <text x="920" y="940" class="mono">read_repo_file / search_symbol</text>
+  <text x="920" y="958" class="small">根目录白名单 · 禁止路径穿越</text>
+  <text x="920" y="978" class="mono">list_review_skills</text>
+
+  <!-- Embedded SQLite WAL Evidence Bar -->
+  <rect x="72" y="1024" width="1092" height="48" rx="8" class="store-bar"/>
+  <use href="#ic-db" x="86" y="1034" width="26" height="26"/>
+  <text x="122" y="1053" class="mod-title" style="font-size:15px;">SQLite WAL 无损证据库（EVIDENCE_STORE_PATH）</text>
+  <text x="498" y="1053" class="body">存储完整编号 Diff 与脱敏 CI 日志（7 天 TTL），供 Agent 与外部 MCP 客户端共享精读</text>
+
+  <!-- Card 3B: Model Gateway & Optional Vector -->
+  <rect x="1268" y="708" width="484" height="384" rx="12" class="card"/>
+  <use href="#ic-spark" x="1290" y="730" width="28" height="28"/>
+  <text x="1328" y="750" class="sec-title" style="font-size:20px;">模型路由与可选扩展</text>
+  <line x1="1290" y1="770" x2="1730" y2="770" class="hairline"/>
+
+  <text x="1292" y="802" class="mod-title">LiteLLM SDK / 可选 Proxy</text>
+  <rect x="1508" y="784" width="60" height="22" rx="5" fill="#edf2f9"/>
+  <text x="1538" y="799" class="mono" text-anchor="middle">:4000</text>
+  <text x="1292" y="828" class="body">OpenAI 兼容接口 · 多模型 Fallback 自动重试</text>
+  <text x="1292" y="850" class="small">支持独立配置 Embedding Provider 与维度隔离</text>
+  <text x="1292" y="872" class="small">无 LLM_API_KEY 时自动降级确定性离线规则模式</text>
+
+  <line x1="1290" y1="898" x2="1730" y2="898" class="hairline"/>
+
+  <text x="1292" y="928" class="mod-title">可选 Profile：Milvus + MinIO</text>
+  <rect x="1526" y="910" width="128" height="22" rx="5" fill="#edf2f9"/>
+  <text x="1590" y="925" class="mono" text-anchor="middle">--profile milvus</text>
+  <text x="1292" y="954" class="body">大规模代码与文档向量索引镜像存储</text>
+  <text x="1292" y="976" class="small">与 Langfuse v3 共享单 MinIO 对象存储实例</text>
+
+  <rect x="1292" y="1024" width="436" height="48" rx="8" class="store-bar"/>
+  <text x="1310" y="1053" class="small"><tspan class="mod-title" style="font-size:13.5px;">安全红队验证：</tspan>20 项注入攻击 · 0 越权写 · 0 金丝雀泄漏</text>
+
+  <!-- Row 3 Horizontal Arrows (x=1188..1268) -->
+  <line x1="1188" y1="836" x2="1265" y2="836" class="arr-solid" marker-end="url(#m-dark)"/>
+  <text x="1228" y="826" class="arrow-lbl" text-anchor="middle">模型推理</text>
+  <line x1="1188" y1="956" x2="1265" y2="956" class="arr-dot" marker-end="url(#m-gray)"/>
+  <text x="1228" y="946" class="small" text-anchor="middle">可选向量</text>
+
+  <!-- Dotted connectors down to Observability Layer -->
+  <line x1="340" y1="1092" x2="340" y2="1136" class="arr-dot" marker-end="url(#m-gray)"/>
+  <line x1="900" y1="1092" x2="900" y2="1136" class="arr-dot" marker-end="url(#m-gray)"/>
+  <line x1="1510" y1="1092" x2="1510" y2="1136" class="arr-dot" marker-end="url(#m-gray)"/>
+
+  <!-- ================= ROW 4: CROSS-CUTTING OBSERVABILITY & EVALUATION ================= -->
+  <rect x="48" y="1138" width="1704" height="134" rx="12" class="card"/>
+  <rect x="48" y="1138" width="7" height="134" rx="3.5" fill="#245baf"/>
+  <use href="#ic-pulse" x="74" y="1156" width="26" height="26"/>
+  <text x="110" y="1175" class="sec-title" style="font-size:19px;">全链路脱敏可观测性与多维评测闭环</text>
+  <text x="454" y="1174" class="sec-meta">横切控制面、执行面与模型网关 · 严禁外泄源码 Diff、Prompt 原文与密钥</text>
+  <line x1="74" y1="1192" x2="1728" y2="1192" class="hairline"/>
+
+  <text x="76" y="1220" class="mod-title">OpenTelemetry → Langfuse v3 / OTLP</text>
+  <text x="76" y="1244" class="small">仅上报耗时、Token、重试、路由策略与脱敏摘要；OTLP 端点优先级高于 Langfuse</text>
+
+  <line x1="646" y1="1202" x2="646" y2="1256" class="hairline"/>
+  <text x="670" y="1220" class="mod-title">双轨评测基准（离线 + 真实 LLM）</text>
+  <text x="670" y="1244" class="small">长 Diff/CI 消融 F1 21.7% → 96.3%（118 题）· SWRBench-100 真实开源 PR 压测</text>
+
+  <line x1="1224" y1="1202" x2="1224" y2="1256" class="hairline"/>
+  <text x="1248" y="1220" class="mod-title">GEPA 风格 SkillOptimizer 回归门禁</text>
+  <text x="1248" y="1244" class="small">自动拦截导致 Holdout FPR 上升或 F1 退化的候选 Skill，保护线上稳定性</text>
+</svg>
